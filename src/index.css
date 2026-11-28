@@ -1,0 +1,14 @@
+/* App-level additions only — UX4G provides reset, tokens, typography and components. */
+
+/* Hides content visually while keeping it available to screen readers (UX4G has no equivalent). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
