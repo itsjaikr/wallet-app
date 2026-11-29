@@ -56,13 +56,14 @@ public/
   manifest.webmanifest     # Web App Manifest
   sw.js                    # Service Worker (shell + network-first credentials cache)
 src/
+  config.js                # Shared constants (endpoint, cache name, storage keys)
   api/credentials.js       # Fetch wrapper with abort support and ?mock switches
   components/
     common/
       ui.jsx               # Consolidated stateless UX4G primitives (Alert, Button, Card, EmptyState, Icon, Input, Spinner)
       LanguageSwitcher.jsx # EN / HI language switcher
       SecureDataMask.jsx   # Timed reveal/mask component with ARIA live announcements
-    __tests__/             # Component tests (AppHeader, DashboardView, SecureDataMask)
+    __tests__/             # Component tests (SecureDataMask)
     AppHeader.jsx          # Navbar with online/offline status, language switcher, logout
     CredentialCard.jsx     # Semantic <article> card for each credential
     DashboardView.jsx      # Loading, Error, Empty, and Data views
@@ -70,9 +71,7 @@ src/
   hooks/useOnlineStatus.js # Connectivity hook via useSyncExternalStore
   i18n/                    # i18next config and en/hi locale files
   state/                   # Auth & Credentials React Contexts, Providers, and credentials.json data
-  utils/
-    mask.js                # maskValue() and getLastChars()
-    __tests__/mask.test.js # Masking edge-case tests
+  utils/helpers.js         # maskValue, getLastChars, formatDate, and safe storage wrappers
 ```
 
 ## Security Notes
