@@ -1,44 +1,67 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { CREDENTIALS_STATUS, useCredentials } from '../state/contexts.js'
 import CredentialCard from './CredentialCard.jsx'
 import { Alert, Button, EmptyState, Spinner } from './common/ui.jsx'
 
-const MOCK_STATES = [
+const STATE_TABS = [
   { id: 'normal', label: 'Normal' },
   { id: 'error', label: 'Error' },
   { id: 'empty', label: 'Empty' },
 ]
 
-function MockStateSwitcher({ value, onChange }) {
+function StateTabs({ value, onChange }) {
   const { t } = useTranslation()
+  const tabRefs = useRef([])
+
+  const handleKeyDown = (e, index) => {
+    let nextIndex = null
+    if (e.key === 'ArrowRight') nextIndex = (index + 1) % STATE_TABS.length
+    else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + STATE_TABS.length) % STATE_TABS.length
+    else if (e.key === 'Home') nextIndex = 0
+    else if (e.key === 'End') nextIndex = STATE_TABS.length - 1
+    if (nextIndex === null) return
+
+    e.preventDefault()
+    onChange(STATE_TABS[nextIndex].id)
+    tabRefs.current[nextIndex]?.focus()
+  }
 
   return (
     <div
-      role="group"
+      role="tablist"
       lang="en"
       aria-label={t('dashboard.simulateState')}
-      className="ux4g-d-inline-flex ux4g-gap-2xs"
+      className="state-tabs"
     >
-      {MOCK_STATES.map(({ id, label }) => {
+      {STATE_TABS.map(({ id, label }, index) => {
         const active = value === id
         return (
-          <Button
+          <button
             key={id}
-            variant={active ? 'primary' : 'outline-neutral'}
-            size="xs"
-            aria-pressed={active}
+            ref={(el) => {
+              tabRefs.current[index] = el
+            }}
+            id={`state-tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-controls="credentials-panel"
+            tabIndex={active ? 0 : -1}
+            className={`state-tab${active ? ' state-tab-active' : ''}`}
             onClick={() => onChange(id)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
           >
             {label}
-          </Button>
+          </button>
         )
       })}
     </div>
   )
 }
 
-function DashboardHeader({ isLoading, mockMode, onMockModeChange, onRefresh }) {
+function DashboardHeader({ isLoading, onRefresh }) {
   const { t } = useTranslation()
 
   return (
@@ -47,18 +70,15 @@ function DashboardHeader({ isLoading, mockMode, onMockModeChange, onRefresh }) {
         <h1 className="ux4g-heading-l-strong">{t('dashboard.title')}</h1>
         <p className="ux4g-body-m-default ux4g-text-neutral-secondary">{t('dashboard.subtitle')}</p>
       </div>
-      <div className="dashboard-header-actions">
-        <MockStateSwitcher value={mockMode} onChange={onMockModeChange} />
-        <Button
-          variant="outline-primary"
-          size="s"
-          className="dashboard-refresh-btn"
-          onClick={onRefresh}
-          disabled={isLoading}
-        >
-          {t('common.refresh')}
-        </Button>
-      </div>
+      <Button
+        variant="outline-primary"
+        size="s"
+        className="dashboard-refresh-btn"
+        onClick={onRefresh}
+        disabled={isLoading}
+      >
+        {t('common.refresh')}
+      </Button>
     </div>
   )
 }
@@ -114,13 +134,11 @@ export default function DashboardView() {
   return (
     <main id="main-content" tabIndex={-1} className="app-container dashboard-main" aria-busy={isLoading}>
       {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
-      <DashboardHeader
-        isLoading={isLoading}
-        mockMode={mockMode}
-        onMockModeChange={setMockMode}
-        onRefresh={loadCredentials}
-      />
-      <CredentialsContent />
+      <DashboardHeader isLoading={isLoading} onRefresh={loadCredentials} />
+      <StateTabs value={mockMode} onChange={setMockMode} />
+      <div id="credentials-panel" role="tabpanel" aria-labelledby={`state-tab-${mockMode}`}>
+        <CredentialsContent />
+      </div>
     </main>
   )
 }
