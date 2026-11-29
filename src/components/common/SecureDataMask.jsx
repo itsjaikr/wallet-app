@@ -71,6 +71,19 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
     </Button>
   )
 
+  const loader = isRevealed && (
+    <div
+      className="secure-mask-loader"
+      data-testid="unmask-loader"
+      aria-hidden="true"
+    >
+      <div
+        className="secure-mask-loader-bar"
+        style={{ animationDuration: `${timeoutMs}ms` }}
+      />
+    </div>
+  )
+
   const liveRegion = (
     <span className="visually-hidden" aria-live="polite" aria-atomic="true">
       {announcement}
@@ -81,6 +94,7 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
     <div className="secure-mask">
       {valueDisplay}
       {toggleButton}
+      {loader}
       {liveRegion}
     </div>
   )

@@ -27,6 +27,7 @@ describe('SecureDataMask', () => {
     const button = screen.getByRole('button', { name: `Reveal ${LABEL}` })
     expect(button).toHaveAttribute('aria-pressed', 'false')
     expect(button).toHaveAttribute('aria-controls', valueEl.id)
+    expect(screen.queryByTestId('unmask-loader')).not.toBeInTheDocument()
   })
 
   it('reveals on click, announces it, and auto-masks after exactly 10 seconds', async () => {
@@ -38,6 +39,7 @@ describe('SecureDataMask', () => {
 
     expect(screen.getByText(VALUE)).toBeInTheDocument()
     expect(screen.queryByText(MASKED)).not.toBeInTheDocument()
+    expect(screen.getByTestId('unmask-loader')).toBeInTheDocument()
     expect(button).toHaveAttribute('aria-pressed', 'true')
     expect(button).toHaveAccessibleName(`Hide ${LABEL}`)
     expect(screen.getByText(`${LABEL} revealed. It will hide in 10 seconds.`)).toBeInTheDocument()
@@ -46,6 +48,7 @@ describe('SecureDataMask', () => {
       vi.advanceTimersByTime(9999)
     })
     expect(screen.getByText(VALUE)).toBeInTheDocument()
+    expect(screen.getByTestId('unmask-loader')).toBeInTheDocument()
     expect(button).toHaveAttribute('aria-pressed', 'true')
 
     act(() => {
@@ -53,6 +56,7 @@ describe('SecureDataMask', () => {
     })
     expect(screen.getByText(MASKED)).toBeInTheDocument()
     expect(screen.queryByText(VALUE)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('unmask-loader')).not.toBeInTheDocument()
     expect(button).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText(`${LABEL} hidden.`)).toBeInTheDocument()
   })
@@ -72,6 +76,7 @@ describe('SecureDataMask', () => {
     await user.keyboard(' ')
     expect(screen.getByText(MASKED)).toBeInTheDocument()
     expect(screen.queryByText(VALUE)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('unmask-loader')).not.toBeInTheDocument()
     expect(vi.getTimerCount()).toBe(0)
   })
 
