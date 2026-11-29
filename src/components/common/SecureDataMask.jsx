@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getLastChars, maskValue } from '../../utils/mask.js'
+import { getLastChars, maskValue } from '../../utils/helpers.js'
 import { Button } from './ui.jsx'
 
 /**
@@ -16,8 +16,6 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
   const valueId = useId()
 
   const isRevealed = revealedValue !== null
-  const masked = maskValue(value)
-  const lastChars = getLastChars(value)
 
   const clearTimer = () => {
     clearTimeout(timerRef.current)
@@ -40,48 +38,63 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
 
   useEffect(() => clearTimer, [])
 
-  const maskedAriaLabel = lastChars
-    ? t('mask.hiddenWithLast', { label, lastChars })
-    : t('mask.hiddenLabel', { label })
-
-  const valueDisplay = (
-    <div className="secure-mask-info">
-      <div className="ux4g-label-s-default ux4g-text-neutral-secondary">{label}</div>
-      <span
-        id={valueId}
-        className="ux4g-body-m-strong secure-value"
-        aria-label={isRevealed ? undefined : maskedAriaLabel}
-      >
-        {isRevealed ? revealedValue : masked}
-      </span>
-    </div>
-  )
-
-  const toggleButton = (
-    <Button
-      variant={isRevealed ? 'outline-neutral' : 'outline-primary'}
-      size="m"
-      className="secure-mask-btn"
-      onClick={isRevealed ? hide : reveal}
-      aria-pressed={isRevealed}
-      aria-controls={valueId}
-      aria-label={isRevealed ? t('mask.hideLabel', { label }) : t('mask.revealLabel', { label })}
-    >
-      {isRevealed ? t('mask.hide') : t('mask.reveal')}
-    </Button>
-  )
-
-  const liveRegion = (
-    <span className="visually-hidden" aria-live="polite" aria-atomic="true">
-      {announcement}
-    </span>
-  )
+  // Everything that differs between the hidden and revealed states, described in one place.
+  const lastChars = isRevealed ? '' : getLastChars(value)
+  const view = isRevealed
+    ? {
+        displayValue: revealedValue,
+        valueAriaLabel: undefined, // the visible value is its own accessible name
+        buttonVariant: 'outline-neutral',
+        buttonText: t('mask.hide'),
+        buttonAriaLabel: t('mask.hideLabel', { label }),
+        onToggle: hide,
+      }
+    : {
+        displayValue: maskValue(value),
+        valueAriaLabel: lastChars
+          ? t('mask.hiddenWithLast', { label, lastChars })
+          : t('mask.hiddenLabel', { label }),
+        buttonVariant: 'outline-primary',
+        buttonText: t('mask.reveal'),
+        buttonAriaLabel: t('mask.revealLabel', { label }),
+        onToggle: reveal,
+      }
 
   return (
     <div className="secure-mask">
-      {valueDisplay}
-      {toggleButton}
-      {liveRegion}
+      <div className="secure-mask-info">
+        <div className="ux4g-label-s-default ux4g-text-neutral-secondary">{label}</div>
+        <span id={valueId} className="ux4g-body-m-strong secure-value" aria-label={view.valueAriaLabel}>
+          {view.displayValue}
+        </span>
+      </div>
+
+      <Button
+        variant={view.buttonVariant}
+        size="m"
+        className="secure-mask-btn"
+        onClick={view.onToggle}
+        aria-pressed={isRevealed}
+        aria-controls={valueId}
+        aria-label={view.buttonAriaLabel}
+      >
+        {view.buttonText}
+      </Button>
+
+      {isRevealed && <RevealCountdown durationMs={timeoutMs} />}
+
+      <span className="visually-hidden" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </span>
+    </div>
+  )
+}
+
+/** Bar that shrinks to zero over `durationMs`, showing the time left before re-masking. */
+function RevealCountdown({ durationMs }) {
+  return (
+    <div className="secure-mask-loader" aria-hidden="true">
+      <div className="secure-mask-loader-bar" style={{ animationDuration: `${durationMs}ms` }} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formatDate } from '../utils/helpers.js'
 import SecureDataMask from './common/SecureDataMask.jsx'
 import { Card } from './common/ui.jsx'
 
@@ -10,10 +11,12 @@ const CARD_COLORS = {
   'Driving Licence': 'warning',
 }
 
-function formatDate(isoDate, locale) {
-  const date = new Date(isoDate)
-  if (Number.isNaN(date.getTime())) return isoDate
-  return date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })
+function MetaRow({ label, children }) {
+  return (
+    <div>
+      <strong>{label}:</strong> {children}
+    </div>
+  )
 }
 
 export default function CredentialCard({ credential, holderName }) {
@@ -21,46 +24,31 @@ export default function CredentialCard({ credential, holderName }) {
   const headingId = `cred-heading-${credential.id}`
   const color = CARD_COLORS[credential.type] ?? 'primary'
 
-  const header = (
-    <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
-      <h2 id={headingId} className="ux4g-heading-m-strong">
-        {credential.type}
-      </h2>
-      <span className={`ux4g-tag-tonal-${color} ux4g-tag-s`}>{t('card.verified')}</span>
-    </div>
-  )
-
-  const metadata = (
-    <div className="ux4g-body-s-default ux4g-text-neutral-secondary">
-      <div>
-        <strong>{t('card.issuer')}:</strong> {credential.issuer}
-      </div>
-      <div>
-        <strong>{t('card.holder')}:</strong> {holderName || credential.holderName}
-      </div>
-      <div>
-        <strong>{t('card.issued')}:</strong> {formatDate(credential.issuedAt, i18n.language)}
-      </div>
-    </div>
-  )
-
-  const maskedSection = (
-    <div className="ux4g-mt-auto ux4g-d-flex ux4g-flex-column ux4g-gap-m">
-      <hr className="ux4g-divider-horizontal" />
-      <SecureDataMask label={credential.sensitiveLabel} value={credential.sensitiveValue} />
-    </div>
-  )
-
   return (
     <Card
       aria-labelledby={headingId}
       className={`credential-card ux4g-border-${color}`}
-      header={header}
       headerClassName={`ux4g-bg-${color}-soft`}
+      header={
+        <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
+          <h2 id={headingId} className="ux4g-heading-m-strong">
+            {credential.type}
+          </h2>
+          <span className={`ux4g-tag-tonal-${color} ux4g-tag-s`}>{t('card.verified')}</span>
+        </div>
+      }
     >
       <div className="ux4g-d-flex ux4g-flex-column ux4g-gap-m ux4g-h-100">
-        {metadata}
-        {maskedSection}
+        <div className="ux4g-body-s-default ux4g-text-neutral-secondary">
+          <MetaRow label={t('card.issuer')}>{credential.issuer}</MetaRow>
+          <MetaRow label={t('card.holder')}>{holderName || credential.holderName}</MetaRow>
+          <MetaRow label={t('card.issued')}>{formatDate(credential.issuedAt, i18n.language)}</MetaRow>
+        </div>
+
+        <div className="ux4g-mt-auto ux4g-d-flex ux4g-flex-column ux4g-gap-m">
+          <hr className="ux4g-divider-horizontal" />
+          <SecureDataMask label={credential.sensitiveLabel} value={credential.sensitiveValue} />
+        </div>
       </div>
     </Card>
   )

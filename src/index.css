@@ -128,45 +128,71 @@
 
 /* Secure data mask row */
 .secure-mask {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
   align-items: center;
   gap: 0.75rem;
-  flex-wrap: wrap;
 }
 
 .secure-mask-info {
   min-width: 0;
-  flex: 1 1 10rem;
 }
 
 .secure-value {
+  display: block;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
 }
 
 .secure-mask-btn {
-  flex-shrink: 0;
+  width: 100%;
   min-height: 2.75rem;
+  justify-content: center;
+}
+
+.secure-mask-loader {
+  grid-column: 1 / -1;
+  height: 0.25rem;
+  border-radius: 999px;
+  background-color: var(--ux4g-color-neutral-200, #e5e5e5);
+  overflow: hidden;
+}
+
+.secure-mask-loader-bar {
+  height: 100%;
+  width: 100%;
+  background-color: var(--ux4g-color-primary-500, #6a4eff);
+  transform-origin: left center;
+  animation: secure-mask-countdown linear forwards;
+}
+
+@keyframes secure-mask-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 /* Tablet: 2 equal columns */
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   .credential-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* Wide desktop: responsive auto-fill up to 3-4 columns */
-@media (min-width: 72rem) {
+@media (width >= 72rem) {
   .credential-list {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   }
 }
 
 /* Small mobile adjustments */
-@media (max-width: 39.99rem) {
+@media (width < 40rem) {
   .app-navbar-actions {
     width: 100%;
     justify-content: space-between;
@@ -177,7 +203,7 @@
     width: 100%;
   }
 
-  .secure-mask-btn {
-    width: 100%;
+  .secure-mask {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

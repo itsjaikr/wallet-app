@@ -1,5 +1,8 @@
 import { useId } from 'react'
 
+/** Joins class names, skipping empty ones. */
+const cx = (...classNames) => classNames.filter(Boolean).join(' ')
+
 // Feather icon paths (MIT); inline SVG avoids downloading the ~340 KB icon font.
 const ICON_PATHS = {
   wifi: [
@@ -61,22 +64,15 @@ export function Alert({ variant = 'info', children }) {
  * variant: primary | outline-primary | tonal-primary | text-primary | danger | outline-neutral ...
  * size: xs | s | m | l | xl
  */
-export function Button({ variant = 'primary', size = 'm', type = 'button', className = '', ...props }) {
-  return <button type={type} className={`ux4g-btn-${variant} ux4g-btn-${size} ${className}`.trim()} {...props} />
+export function Button({ variant = 'primary', size = 'm', type = 'button', className, ...props }) {
+  return <button type={type} className={cx(`ux4g-btn-${variant}`, `ux4g-btn-${size}`, className)} {...props} />
 }
 
 /** UX4G outlined vertical card. Renders as <article> by default for semantic grouping. */
-export function Card({
-  as: Tag = 'article',
-  header,
-  headerClassName = '',
-  className = '',
-  children,
-  ...props
-}) {
+export function Card({ as: Tag = 'article', header, headerClassName, className, children, ...props }) {
   return (
-    <Tag className={`ux4g-card ux4g-card-outline ux4g-card-vertical ${className}`.trim()} {...props}>
-      {header && <div className={`ux4g-card-header ${headerClassName}`.trim()}>{header}</div>}
+    <Tag className={cx('ux4g-card ux4g-card-outline ux4g-card-vertical', className)} {...props}>
+      {header && <div className={cx('ux4g-card-header', headerClassName)}>{header}</div>}
       <div className="ux4g-card-body">{children}</div>
     </Tag>
   )
@@ -124,8 +120,8 @@ export function Input({ label, error, ...inputProps }) {
   )
 }
 
-/** UX4G spinner, announced to assistive tech as a polite status. */
-export function Spinner({ label = 'Loading', size = 'l' }) {
+/** UX4G spinner, announced to assistive tech as a polite status. Pass a translated `label`. */
+export function Spinner({ label, size = 'l' }) {
   return (
     <span role="status" className={`ux4g-spinner-primary-full ux4g-spinner-${size}`}>
       <span className="visually-hidden">{label}</span>
