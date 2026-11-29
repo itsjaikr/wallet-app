@@ -1,7 +1,7 @@
 import AppHeader from './components/AppHeader.jsx'
 import DashboardView from './components/DashboardView.jsx'
 import LoginView from './components/LoginView.jsx'
-import { useAuth } from './state/authContext.js'
+import { useAuth } from './state/contexts.js'
 import CredentialsProvider from './state/CredentialsProvider.jsx'
 
 export default function App() {

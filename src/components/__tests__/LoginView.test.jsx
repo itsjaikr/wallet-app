@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { USER_STORAGE_KEY } from '../../config.js'
 import AuthProvider from '../../state/AuthProvider.jsx'
-import { useAuth } from '../../state/authContext.js'
+import { useAuth } from '../../state/contexts.js'
 import LoginView from '../LoginView.jsx'
 
 function AuthHarness() {

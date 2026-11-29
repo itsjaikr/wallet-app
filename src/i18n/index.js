@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { LANGUAGE_STORAGE_KEY } from '../config.js'
-import { safeLocalStorage } from '../utils/storage.js'
+import { safeLocalStorage } from '../utils/helpers.js'
 import en from './locales/en.json'
 import hi from './locales/hi.json'
 

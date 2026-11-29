@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
-import { useAuth } from '../state/authContext.js'
+import { useAuth } from '../state/contexts.js'
 import LanguageSwitcher from './common/LanguageSwitcher.jsx'
 import { Button, Icon } from './common/ui.jsx'
 

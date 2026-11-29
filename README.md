@@ -52,7 +52,6 @@ The Service Worker registers only in production builds (`import.meta.env.PROD`).
 
 ```text
 public/
-  api/credentials.json     # Static JSON mock API (GET /api/credentials.json)
   icons/                   # 192px & 512px PWA icons
   manifest.webmanifest     # Web App Manifest
   sw.js                    # Service Worker (shell + network-first credentials cache)
@@ -70,7 +69,7 @@ src/
     LoginView.jsx          # Sandbox sign-in form
   hooks/useOnlineStatus.js # Connectivity hook via useSyncExternalStore
   i18n/                    # i18next config and en/hi locale files
-  state/                   # Auth & Credentials React Contexts and Providers
+  state/                   # Auth & Credentials React Contexts, Providers, and credentials.json data
   utils/
     mask.js                # maskValue() and getLastChars()
     __tests__/mask.test.js # Masking edge-case tests
@@ -78,5 +77,5 @@ src/
 
 ## Security Notes
 
-- All credential data in `public/api/credentials.json` is synthetic sandbox data.
+- All credential data in `src/state/credentials.json` is synthetic sandbox data.
 - Caching `/api/credentials.json` in Cache Storage stores the response on disk for offline availability; `AuthProvider` clears the `credentials-v1` cache on logout.

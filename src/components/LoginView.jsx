@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../state/authContext.js'
+import { useAuth } from '../state/contexts.js'
 import LanguageSwitcher from './common/LanguageSwitcher.jsx'
 import { Button, Card, Input } from './common/ui.jsx'
 

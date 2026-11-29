@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatDate } from '../utils/date.js'
+import { formatDate } from '../utils/helpers.js'
 import SecureDataMask from './common/SecureDataMask.jsx'
 import { Card } from './common/ui.jsx'
 

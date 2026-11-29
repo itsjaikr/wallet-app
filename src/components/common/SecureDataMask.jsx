@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getLastChars, maskValue } from '../../utils/mask.js'
+import { getLastChars, maskValue } from '../../utils/helpers.js'
 import { Button } from './ui.jsx'
 
 /**

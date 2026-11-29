@@ -1,16 +1,19 @@
 import { useCallback, useMemo, useState } from 'react'
 import { CREDENTIALS_CACHE, USER_STORAGE_KEY } from '../config.js'
-import { safeSessionStorage } from '../utils/storage.js'
-import { AuthContext } from './authContext.js'
+import { safeSessionStorage } from '../utils/helpers.js'
+import { AuthContext } from './contexts.js'
 
 function readStoredUser() {
   const raw = safeSessionStorage.get(USER_STORAGE_KEY)
+  if (!raw) return null
+
   try {
     const parsed = JSON.parse(raw)
     if (typeof parsed?.name === 'string') return parsed
   } catch {
-    return null // Invalid JSON; start signed out.
+    // Corrupted JSON; clear below and start signed out.
   }
+
   safeSessionStorage.remove(USER_STORAGE_KEY)
   return null
 }
