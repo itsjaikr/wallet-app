@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/helpers.js'
 import SecureDataMask from './common/SecureDataMask.jsx'
 import { Card, Icon } from './common/ui.jsx'
+import './CredentialCard.css'
 
 // Accent theme per credential type (mapped to .card-accent-* in index.css); unknown types fall back to primary.
 const CARD_ACCENTS = {
@@ -34,8 +35,8 @@ export default function CredentialCard({ credential }) {
       className={`credential-card card-accent-${accent}`}
       headerClassName="credential-card-header"
       header={
-        <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
-          <h2 id={headingId} className="ux4g-heading-m-strong">
+        <div className="credential-card-header-row">
+          <h2 id={headingId} className="ux4g-heading-m-strong credential-card-title">
             {credential.type}
           </h2>
           <span className="credential-card-badge">

@@ -1,0 +1,12 @@
+.login-main {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(1.5rem, 5vh, 3rem);
+}
+
+.login-card-wrap {
+  width: 100%;
+  max-width: 28rem;
+}

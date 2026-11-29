@@ -3,6 +3,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { useAuth } from '../state/contexts.js'
 import LanguageSwitcher from './common/LanguageSwitcher.jsx'
 import { Button, Icon } from './common/ui.jsx'
+import './AppHeader.css'
 
 function OnlineStatusBadge() {
   const { t } = useTranslation()

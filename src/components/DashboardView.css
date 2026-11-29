@@ -1,0 +1,99 @@
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.dashboard-header-text {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+/* Segmented state tab bar (Normal / Error / Empty) */
+.state-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  background-color: var(--ux4g-color-neutral-100, #f5f5f5);
+  border: 1px solid var(--ux4g-color-neutral-200, #e5e5e5);
+}
+
+.state-tab {
+  min-height: 2.25rem;
+  padding: 0.375rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ux4g-color-neutral-700, #404040);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.state-tab:hover {
+  color: var(--ux4g-color-neutral-900, #171717);
+}
+
+.state-tab-active {
+  background-color: #fff;
+  color: var(--ux4g-color-primary-600, #4a2bc2);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Credential grid */
+.credential-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.credential-list > li {
+  height: 100%;
+  min-width: 0;
+}
+
+/* Tablet: 2 equal columns */
+@media (width >= 40rem) {
+  .credential-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Wide desktop: responsive auto-fill up to 3-4 columns */
+@media (width >= 72rem) {
+  .credential-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+}
+
+@media (width < 40rem) {
+  .dashboard-refresh-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-tab {
+    transition: none;
+  }
+}
