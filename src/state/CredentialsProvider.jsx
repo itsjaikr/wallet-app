@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { fetchCredentials } from '../api/credentials.js'
-import { CredentialsContext } from './credentialsContext.js'
+import { CREDENTIALS_STATUS, CredentialsContext } from './credentialsContext.js'
 
-// status: 'loading' | 'success' | 'error'. "Empty" = success with no items.
-const initialState = { status: 'loading', items: [], error: null }
+const initialState = { status: CREDENTIALS_STATUS.LOADING, items: [], error: null }
 
 function reducer(state, action) {
   switch (action.type) {
     case 'FETCH_START':
-      return { ...state, status: 'loading', error: null }
+      return { ...state, status: CREDENTIALS_STATUS.LOADING, error: null }
     case 'FETCH_SUCCESS':
-      return { status: 'success', items: action.payload, error: null }
+      return { status: CREDENTIALS_STATUS.SUCCESS, items: action.payload, error: null }
     case 'FETCH_FAILURE':
-      return { ...state, status: 'error', error: action.error }
+      return { ...state, status: CREDENTIALS_STATUS.ERROR, error: action.error }
     default:
       return state
   }

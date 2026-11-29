@@ -1,4 +1,5 @@
-const ENDPOINT = '/api/credentials'
+import { CREDENTIALS_ENDPOINT } from '../config.js'
+
 const DEV_DELAY_MS = import.meta.env.DEV && import.meta.env.MODE !== 'test' ? 800 : 0
 
 /** Error carrying an i18n key so the UI can translate it in the active language. */
@@ -36,7 +37,7 @@ export async function fetchCredentials({ signal } = {}) {
   if (DEV_DELAY_MS) await wait(DEV_DELAY_MS, signal)
   if (mock === 'error') throw new CredentialsError('errors.load')
 
-  const res = await fetch(ENDPOINT, { signal, headers: { Accept: 'application/json' } })
+  const res = await fetch(CREDENTIALS_ENDPOINT, { signal, headers: { Accept: 'application/json' } })
   if (!res.ok) throw new CredentialsError('errors.http', { status: res.status })
 
   let data

@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../../i18n/index.js'
+import { USER_STORAGE_KEY } from '../../config.js'
 import AuthProvider from '../../state/AuthProvider.jsx'
 import CredentialsProvider from '../../state/CredentialsProvider.jsx'
 import DashboardView from '../DashboardView.jsx'
@@ -39,7 +40,7 @@ function renderDashboard() {
 
 describe('DashboardView', () => {
   beforeEach(() => {
-    sessionStorage.setItem('wallet.user', JSON.stringify({ name: 'Ada Lovelace' }))
+    sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ name: 'Ada Lovelace' }))
   })
 
   afterEach(async () => {

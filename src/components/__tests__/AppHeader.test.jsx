@@ -1,11 +1,12 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { USER_STORAGE_KEY } from '../../config.js'
 import AuthProvider from '../../state/AuthProvider.jsx'
 import AppHeader from '../AppHeader.jsx'
 
 describe('AppHeader', () => {
   beforeEach(() => {
-    sessionStorage.setItem('wallet.user', JSON.stringify({ name: 'Ada Lovelace' }))
+    sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ name: 'Ada Lovelace' }))
   })
 
   afterEach(() => {

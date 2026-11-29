@@ -1,16 +1,17 @@
 import { useCallback, useMemo, useState } from 'react'
+import { CREDENTIALS_CACHE, USER_STORAGE_KEY } from '../config.js'
+import { safeSessionStorage } from '../utils/storage.js'
 import { AuthContext } from './authContext.js'
 
-const STORAGE_KEY = 'wallet.user'
-
 function readStoredUser() {
+  const raw = safeSessionStorage.get(USER_STORAGE_KEY)
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY))
+    const parsed = JSON.parse(raw)
     if (typeof parsed?.name === 'string') return parsed
-    sessionStorage.removeItem(STORAGE_KEY)
   } catch {
-    // Ignore storage errors or invalid JSON; start signed out.
+    return null // Invalid JSON; start signed out.
   }
+  safeSessionStorage.remove(USER_STORAGE_KEY)
   return null
 }
 
@@ -21,22 +22,14 @@ export default function AuthProvider({ children }) {
   const login = useCallback((email) => {
     // Store only non-sensitive display identity; never persist passwords.
     const next = { name: email.split('@')[0], email }
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    } catch {
-      // Storage unavailable; session lasts until the page reloads.
-    }
+    safeSessionStorage.set(USER_STORAGE_KEY, JSON.stringify(next))
     setUser(next)
   }, [])
 
   const logout = useCallback(() => {
-    try {
-      sessionStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // Storage unavailable; nothing to clear.
-    }
+    safeSessionStorage.remove(USER_STORAGE_KEY)
     if (typeof caches !== 'undefined') {
-      caches.delete('credentials-v1').catch(() => {})
+      caches.delete(CREDENTIALS_CACHE).catch(() => {})
     }
     setUser(null)
   }, [])

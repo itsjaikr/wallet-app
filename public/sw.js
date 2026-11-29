@@ -1,4 +1,5 @@
 const SHELL_CACHE = 'wallet-shell-v1'
+// Keep CREDENTIALS_CACHE and the /api/credentials path in sync with src/config.js.
 const CREDENTIALS_CACHE = 'credentials-v1'
 const VALID_CACHES = new Set([SHELL_CACHE, CREDENTIALS_CACHE])
 

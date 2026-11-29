@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
+import { USER_STORAGE_KEY } from '../../config.js'
 import AuthProvider from '../../state/AuthProvider.jsx'
 import { useAuth } from '../../state/authContext.js'
 import LoginView from '../LoginView.jsx'
@@ -45,7 +46,7 @@ describe('LoginView', () => {
 
     expect(screen.getByTestId('signed-in')).toHaveTextContent('ada')
 
-    const stored = JSON.parse(sessionStorage.getItem('wallet.user'))
+    const stored = JSON.parse(sessionStorage.getItem(USER_STORAGE_KEY))
     expect(stored).toEqual({ name: 'ada', email: 'ada@example.com' })
     expect(stored.password).toBeUndefined()
   })
