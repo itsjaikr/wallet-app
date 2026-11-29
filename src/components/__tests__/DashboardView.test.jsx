@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../../i18n/index.js'
 import AuthProvider from '../../state/AuthProvider.jsx'
 import CredentialsProvider from '../../state/CredentialsProvider.jsx'
 import DashboardView from '../DashboardView.jsx'
@@ -41,9 +42,10 @@ describe('DashboardView', () => {
     sessionStorage.setItem('wallet.user', JSON.stringify({ name: 'Ada Lovelace' }))
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     sessionStorage.clear()
     vi.restoreAllMocks()
+    await i18n.changeLanguage('en')
   })
 
   it('shows the loading state while credentials are being fetched', () => {
@@ -117,5 +119,58 @@ describe('DashboardView', () => {
     })
 
     expect(screen.getByRole('status')).toHaveTextContent(/offline – showing last saved data/i)
+  })
+
+  it('hides the offline banner again when the browser comes back online', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => MOCK_CREDENTIALS })
+
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Aadhaar' })
+
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    act(() => {
+      window.dispatchEvent(new Event('offline'))
+    })
+    expect(screen.getByRole('status')).toHaveTextContent(/offline/i)
+
+    onLine.mockReturnValue(true)
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('refetches when Refresh is clicked', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue({ ok: true, json: async () => MOCK_CREDENTIALS })
+
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Aadhaar' })
+
+    await user.click(screen.getByRole('button', { name: /refresh/i }))
+    await screen.findByRole('heading', { name: 'Aadhaar' })
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows an error when the server returns an unexpected payload shape', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ oops: true }) })
+
+    renderDashboard()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/unexpected response/i)
+  })
+
+  it('translates request errors into the active language', async () => {
+    await i18n.changeLanguage('hi')
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 500 })
+
+    renderDashboard()
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('500')
+    expect(alert).not.toHaveTextContent(/request failed/i)
   })
 })

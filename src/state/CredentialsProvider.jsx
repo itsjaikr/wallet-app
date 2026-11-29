@@ -33,7 +33,10 @@ export default function CredentialsProvider({ children }) {
       dispatch({ type: 'FETCH_SUCCESS', payload: items })
     } catch (err) {
       if (controller.signal.aborted) return
-      dispatch({ type: 'FETCH_FAILURE', error: err.message || 'Something went wrong.' })
+      dispatch({
+        type: 'FETCH_FAILURE',
+        error: { key: err.i18nKey ?? 'errors.generic', params: err.i18nParams },
+      })
     }
   }, [])
 

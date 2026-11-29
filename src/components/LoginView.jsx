@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../state/authContext.js'
-import { Button, Card, Input, LanguageSwitcher } from './common'
+import LanguageSwitcher from './common/LanguageSwitcher.jsx'
+import { Button, Card, Input } from './common/ui.jsx'
 
 export default function LoginView() {
   const { t } = useTranslation()
@@ -20,8 +21,8 @@ export default function LoginView() {
   }
 
   return (
-    <main className="ux4g-container ux4g-py-l">
-      <div className="ux4g-max-w-md ux4g-mx-auto">
+    <main className="app-container login-main">
+      <div className="login-card-wrap">
         <Card as="section" aria-labelledby="login-title">
           <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
             <h1 id="login-title" className="ux4g-heading-l-strong">{t('app.title')}</h1>

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLastChars, maskValue } from '../../utils/mask.js'
-import Button from './Button.jsx'
+import { Button } from './ui.jsx'
 
 /**
  * Displays a sensitive string masked by default (e.g. XXXX-XXXX-9012).
@@ -45,8 +45,8 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
     : t('mask.hiddenLabel', { label })
 
   return (
-    <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
-      <div>
+    <div className="secure-mask">
+      <div className="secure-mask-info">
         <div className="ux4g-label-s-default ux4g-text-neutral-secondary">{label}</div>
         <span
           id={valueId}
@@ -60,6 +60,7 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
       <Button
         variant={isRevealed ? 'outline-neutral' : 'outline-primary'}
         size="m"
+        className="secure-mask-btn"
         onClick={isRevealed ? hide : reveal}
         aria-pressed={isRevealed}
         aria-controls={valueId}

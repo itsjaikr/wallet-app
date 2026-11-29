@@ -4,7 +4,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { useAuth } from '../state/authContext.js'
 import { useCredentials } from '../state/credentialsContext.js'
 import CredentialCard from './CredentialCard.jsx'
-import { Alert, Button, EmptyState, Spinner } from './common'
+import { Alert, Button, EmptyState, Spinner } from './common/ui.jsx'
 
 export default function DashboardView() {
   const { t } = useTranslation()
@@ -20,13 +20,13 @@ export default function DashboardView() {
 
   return (
     <main
-      className="ux4g-container ux4g-py-l ux4g-d-flex ux4g-flex-column ux4g-gap-l"
+      className="app-container dashboard-main"
       aria-busy={isLoading}
     >
       {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
 
-      <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-m ux4g-flex-wrap">
-        <div>
+      <div className="dashboard-header">
+        <div className="dashboard-header-text">
           <h1 className="ux4g-heading-l-strong">{t('dashboard.title')}</h1>
           <p className="ux4g-body-m-default ux4g-text-neutral-secondary">
             {t('dashboard.subtitle')}
@@ -35,6 +35,7 @@ export default function DashboardView() {
         <Button
           variant="outline-primary"
           size="s"
+          className="dashboard-refresh-btn"
           onClick={loadCredentials}
           disabled={isLoading}
         >
@@ -51,7 +52,7 @@ export default function DashboardView() {
       {status === 'error' && (
         <Alert variant="error">
           <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-m ux4g-w-100 ux4g-flex-wrap">
-            <span>{error}</span>
+            <span>{t(error.key, error.params)}</span>
             <Button variant="outline-danger" size="s" onClick={loadCredentials}>
               {t('common.retry')}
             </Button>
@@ -68,7 +69,7 @@ export default function DashboardView() {
 
       {status === 'success' && items.length > 0 && (
         <ul
-          className="credential-list ux4g-grid ux4g-grid-auto-fit-300 ux4g-gap-l"
+          className="credential-list"
           aria-label={t('dashboard.listLabel')}
         >
           {items.map((credential) => (

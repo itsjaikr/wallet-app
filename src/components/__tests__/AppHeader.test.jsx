@@ -13,7 +13,7 @@ describe('AppHeader', () => {
     vi.restoreAllMocks()
   })
 
-  it('shows the online icon and status when online, and switches to offline', () => {
+  it('shows the status with a decorative icon when online, and switches to offline', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
 
     render(
@@ -24,7 +24,7 @@ describe('AppHeader', () => {
 
     const status = screen.getByRole('status', { name: 'Online' })
     expect(status).toHaveTextContent(/online/i)
-    expect(status).toHaveTextContent(/wifi/i)
+    expect(status.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
 
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     act(() => {
@@ -33,6 +33,6 @@ describe('AppHeader', () => {
 
     const offlineStatus = screen.getByRole('status', { name: 'Offline' })
     expect(offlineStatus).toHaveTextContent(/offline/i)
-    expect(offlineStatus).toHaveTextContent(/wifi_off/i)
+    expect(offlineStatus.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
   })
 })

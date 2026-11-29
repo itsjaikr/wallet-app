@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Card, SecureDataMask } from './common'
+import SecureDataMask from './common/SecureDataMask.jsx'
+import { Card } from './common/ui.jsx'
 
 // UX4G colour name per credential type; unknown types fall back to primary.
 const CARD_COLORS = {

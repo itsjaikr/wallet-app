@@ -1,5 +1,11 @@
 /* App-level additions only — UX4G provides reset, tokens, typography and components. */
 
+/* System fonts: UX4G's "Noto Sans" Latin face has no unicode-range, so listing it downloads ~2 MB for any glyph system-ui lacks (e.g. Hindi). */
+:root {
+  --ux4g-font-family-base: system-ui, sans-serif;
+  --ux4g-font-family-display: system-ui, sans-serif;
+}
+
 /* Hides content visually while keeping it available to screen readers (UX4G has no equivalent). */
 .visually-hidden {
   position: absolute;
@@ -13,16 +19,92 @@
   border: 0;
 }
 
-.secure-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.04em;
+/* Responsive page container with fluid horizontal gutters */
+.app-container {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  box-sizing: border-box;
 }
 
+/* Responsive navbar */
+.app-navbar-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.app-navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.app-navbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.app-navbar-user {
+  overflow-wrap: anywhere;
+}
+
+/* Login view centered responsively */
+.login-main {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(1.5rem, 5vh, 3rem);
+}
+
+.login-card-wrap {
+  width: 100%;
+  max-width: 28rem;
+}
+
+/* Dashboard layout */
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.dashboard-header-text {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+/* Credential grid and uniform cards */
 .credential-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: 1fr;
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
 
 .credential-list > li {
@@ -44,6 +126,58 @@
   flex-direction: column;
 }
 
-.status-badge .ux4g-icon-outlined {
-  font-size: 1rem !important;
+/* Secure data mask row */
+.secure-mask {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.secure-mask-info {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+.secure-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.secure-mask-btn {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+}
+
+/* Tablet: 2 equal columns */
+@media (min-width: 40rem) {
+  .credential-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Wide desktop: responsive auto-fill up to 3-4 columns */
+@media (min-width: 72rem) {
+  .credential-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+}
+
+/* Small mobile adjustments */
+@media (max-width: 39.99rem) {
+  .app-navbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    margin-inline-start: 0;
+  }
+
+  .dashboard-refresh-btn {
+    width: 100%;
+  }
+
+  .secure-mask-btn {
+    width: 100%;
+  }
 }

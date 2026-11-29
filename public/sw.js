@@ -11,13 +11,22 @@ const SHELL_ASSETS = [
   '/icons/icon-512.png',
 ]
 
+async function precacheShell() {
+  const cache = await caches.open(SHELL_CACHE)
+  await cache.addAll(SHELL_ASSETS)
+
+  // Vite's hashed bundles load before this worker controls the page, so they must be precached here.
+  try {
+    const html = await (await cache.match('/index.html')).text()
+    const bundles = new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]))
+    await cache.addAll([...bundles])
+  } catch {
+    // Best effort: bundles are still cached on first request.
+  }
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
-      .then(() => self.skipWaiting()),
-  )
+  event.waitUntil(precacheShell().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {
@@ -58,10 +67,14 @@ async function handleCredentialsRequest(request) {
 }
 
 async function handleNavigationRequest(request) {
+  const cache = await caches.open(SHELL_CACHE)
   try {
-    return await fetch(request)
+    const response = await fetch(request)
+    if (response.ok) {
+      cache.put('/index.html', response.clone())
+    }
+    return response
   } catch {
-    const cache = await caches.open(SHELL_CACHE)
     return (await cache.match('/index.html')) || Response.error()
   }
 }
@@ -71,11 +84,15 @@ async function handleAssetRequest(request) {
   const cached = await cache.match(request)
   if (cached) return cached
 
-  const response = await fetch(request)
-  if (response.ok) {
-    cache.put(request, response.clone())
+  try {
+    const response = await fetch(request)
+    if (response.ok) {
+      cache.put(request, response.clone())
+    }
+    return response
+  } catch {
+    return Response.error()
   }
-  return response
 }
 
 self.addEventListener('fetch', (event) => {

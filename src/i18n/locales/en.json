@@ -9,6 +9,12 @@
     "refresh": "Refresh",
     "retry": "Retry"
   },
+  "errors": {
+    "load": "Unable to load credentials. Please try again.",
+    "http": "Request failed ({{status}})",
+    "invalidResponse": "Received an unexpected response from the server.",
+    "generic": "Something went wrong."
+  },
   "auth": {
     "subtitle": "Sandbox sign-in. Enter any name to view your test credentials.",
     "nameLabel": "Name",

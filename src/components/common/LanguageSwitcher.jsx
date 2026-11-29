@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import Button from './Button.jsx'
+import { Button } from './ui.jsx'
 
 const LANGUAGES = [
   { code: 'en', label: 'EN' },
