@@ -1,0 +1,76 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getLastChars, maskValue } from '../../utils/mask.js'
+import Button from './Button.jsx'
+
+/**
+ * Displays a sensitive string masked by default (e.g. XXXX-XXXX-9012).
+ * Clicking "Tap to Reveal" shows the value and auto-masks it after `timeoutMs`,
+ * clearing the unmasked value from local component state.
+ */
+export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
+  const { t } = useTranslation()
+  const [revealedValue, setRevealedValue] = useState(null)
+  const [announcement, setAnnouncement] = useState('')
+  const timerRef = useRef(null)
+  const valueId = useId()
+
+  const isRevealed = revealedValue !== null
+  const masked = maskValue(value)
+  const lastChars = getLastChars(value)
+
+  const clearTimer = () => {
+    clearTimeout(timerRef.current)
+    timerRef.current = null
+  }
+
+  const hide = () => {
+    clearTimer()
+    setRevealedValue(null)
+    setAnnouncement(t('mask.hiddenAnnouncement', { label }))
+  }
+
+  const reveal = () => {
+    clearTimer()
+    setRevealedValue(value)
+    const seconds = Math.round(timeoutMs / 1000)
+    setAnnouncement(t('mask.revealedAnnouncement', { label, seconds }))
+    timerRef.current = setTimeout(hide, timeoutMs)
+  }
+
+  useEffect(() => clearTimer, [])
+
+  const maskedAriaLabel = lastChars
+    ? t('mask.hiddenWithLast', { label, lastChars })
+    : t('mask.hiddenLabel', { label })
+
+  return (
+    <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
+      <div>
+        <div className="ux4g-label-s-default ux4g-text-neutral-secondary">{label}</div>
+        <span
+          id={valueId}
+          className="ux4g-body-m-strong secure-value"
+          aria-label={isRevealed ? undefined : maskedAriaLabel}
+        >
+          {isRevealed ? revealedValue : masked}
+        </span>
+      </div>
+
+      <Button
+        variant={isRevealed ? 'outline-neutral' : 'outline-primary'}
+        size="m"
+        onClick={isRevealed ? hide : reveal}
+        aria-pressed={isRevealed}
+        aria-controls={valueId}
+        aria-label={isRevealed ? t('mask.hideLabel', { label }) : t('mask.revealLabel', { label })}
+      >
+        {isRevealed ? t('mask.hide') : t('mask.reveal')}
+      </Button>
+
+      <span className="visually-hidden" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </span>
+    </div>
+  )
+}

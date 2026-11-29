@@ -1,0 +1,45 @@
+{
+  "app": {
+    "title": "Credential Wallet"
+  },
+  "common": {
+    "language": "Language",
+    "online": "Online",
+    "offline": "Offline",
+    "refresh": "Refresh",
+    "retry": "Retry"
+  },
+  "auth": {
+    "subtitle": "Sandbox sign-in. Enter any name to view your test credentials.",
+    "nameLabel": "Name",
+    "nameRequired": "Please enter your name to continue.",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as",
+    "logOut": "Log out"
+  },
+  "dashboard": {
+    "title": "My Credentials",
+    "subtitle": "Sensitive numbers stay masked and re-hide automatically after 10 seconds.",
+    "offlineBanner": "Offline – showing last saved data",
+    "loading": "Loading credentials",
+    "listLabel": "Digital credentials",
+    "emptyTitle": "No credentials yet",
+    "emptyDescription": "Your verifiable credentials will appear here once issued."
+  },
+  "card": {
+    "verified": "Verified",
+    "issuer": "Issuer",
+    "holder": "Holder",
+    "issued": "Issued"
+  },
+  "mask": {
+    "reveal": "Tap to Reveal",
+    "hide": "Hide",
+    "revealLabel": "Reveal {{label}}",
+    "hideLabel": "Hide {{label}}",
+    "hiddenWithLast": "{{label}}, hidden, ending in {{lastChars}}",
+    "hiddenLabel": "{{label}}, hidden",
+    "revealedAnnouncement": "{{label}} revealed. It will hide in {{seconds}} seconds.",
+    "hiddenAnnouncement": "{{label}} hidden."
+  }
+}

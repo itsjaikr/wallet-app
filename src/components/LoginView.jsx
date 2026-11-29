@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../state/authContext.js'
-import { Button, Card, Input } from './common'
+import { Button, Card, Input, LanguageSwitcher } from './common'
 
 export default function LoginView() {
+  const { t } = useTranslation()
   const { login } = useAuth()
   const [name, setName] = useState('')
   const [error, setError] = useState('')
@@ -11,7 +13,7 @@ export default function LoginView() {
     e.preventDefault()
     const trimmed = name.trim()
     if (!trimmed) {
-      setError('Please enter your name to continue.')
+      setError(t('auth.nameRequired'))
       return
     }
     login(trimmed)
@@ -21,13 +23,16 @@ export default function LoginView() {
     <main className="ux4g-container ux4g-py-l">
       <div className="ux4g-max-w-md ux4g-mx-auto">
         <Card as="section" aria-labelledby="login-title">
-          <h1 id="login-title" className="ux4g-heading-l-strong">Credential Wallet</h1>
+          <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
+            <h1 id="login-title" className="ux4g-heading-l-strong">{t('app.title')}</h1>
+            <LanguageSwitcher />
+          </div>
           <p className="ux4g-body-m-default ux4g-text-neutral-secondary">
-            Sandbox sign-in. Enter any name to view your test credentials.
+            {t('auth.subtitle')}
           </p>
           <form onSubmit={handleSubmit} noValidate>
             <Input
-              label="Name"
+              label={t('auth.nameLabel')}
               name="name"
               autoComplete="name"
               value={name}
@@ -37,7 +42,7 @@ export default function LoginView() {
                 if (error) setError('')
               }}
             />
-            <Button type="submit" className="ux4g-mt-l ux4g-w-100">Sign in</Button>
+            <Button type="submit" className="ux4g-mt-l ux4g-w-100">{t('auth.signIn')}</Button>
           </form>
         </Card>
       </div>

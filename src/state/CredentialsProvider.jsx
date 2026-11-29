@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { fetchCredentials } from '../api/credentials.js'
 import { CredentialsContext } from './credentialsContext.js'
 
-// status: 'idle' | 'loading' | 'success' | 'error'. "Empty" = success with no items.
-const initialState = { status: 'idle', items: [], error: null }
+// status: 'loading' | 'success' | 'error'. "Empty" = success with no items.
+const initialState = { status: 'loading', items: [], error: null }
 
 function reducer(state, action) {
   switch (action.type) {

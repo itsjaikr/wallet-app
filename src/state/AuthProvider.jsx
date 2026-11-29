@@ -18,6 +18,9 @@ export default function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     sessionStorage.removeItem(STORAGE_KEY)
+    if (typeof caches !== 'undefined') {
+      caches.delete('credentials-v1').catch(() => {})
+    }
     setUser(null)
   }, [])
 
