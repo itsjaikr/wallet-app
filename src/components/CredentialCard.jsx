@@ -9,6 +9,10 @@ const CARD_COLORS = {
   'PAN Card': 'info',
   'eKYC Profile': 'success',
   'Driving Licence': 'warning',
+  Passport: 'info',
+  'Voter ID': 'primary',
+  'ABHA Health ID': 'success',
+  'Vehicle RC': 'warning',
 }
 
 function MetaRow({ label, children }) {
@@ -19,7 +23,7 @@ function MetaRow({ label, children }) {
   )
 }
 
-export default function CredentialCard({ credential, holderName }) {
+export default function CredentialCard({ credential }) {
   const { t, i18n } = useTranslation()
   const headingId = `cred-heading-${credential.id}`
   const color = CARD_COLORS[credential.type] ?? 'primary'
@@ -41,7 +45,7 @@ export default function CredentialCard({ credential, holderName }) {
       <div className="ux4g-d-flex ux4g-flex-column ux4g-gap-m ux4g-h-100">
         <div className="ux4g-body-s-default ux4g-text-neutral-secondary">
           <MetaRow label={t('card.issuer')}>{credential.issuer}</MetaRow>
-          <MetaRow label={t('card.holder')}>{holderName || credential.holderName}</MetaRow>
+          <MetaRow label={t('card.holder')}>{credential.holderName}</MetaRow>
           <MetaRow label={t('card.issued')}>{formatDate(credential.issuedAt, i18n.language)}</MetaRow>
         </div>
 
