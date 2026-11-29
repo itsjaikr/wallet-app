@@ -18,9 +18,11 @@ i18n.use(initReactI18next).init({
 })
 
 document.documentElement.lang = i18n.language
+document.title = i18n.t('app.title')
 
 i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = lng
+  document.title = i18n.t('app.title')
   safeLocalStorage.set(LANGUAGE_STORAGE_KEY, lng)
 })
 

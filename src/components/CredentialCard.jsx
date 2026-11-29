@@ -1,18 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/helpers.js'
 import SecureDataMask from './common/SecureDataMask.jsx'
-import { Card } from './common/ui.jsx'
+import { Card, Icon } from './common/ui.jsx'
 
-// UX4G colour name per credential type; unknown types fall back to primary.
-const CARD_COLORS = {
+// Accent theme per credential type (mapped to .card-accent-* in index.css); unknown types fall back to primary.
+const CARD_ACCENTS = {
   Aadhaar: 'primary',
-  'PAN Card': 'info',
-  'eKYC Profile': 'success',
-  'Driving Licence': 'warning',
-  Passport: 'info',
-  'Voter ID': 'primary',
-  'ABHA Health ID': 'success',
-  'Vehicle RC': 'warning',
+  'PAN Card': 'blue',
+  'eKYC Profile': 'green',
+  'Driving Licence': 'orange',
+  Passport: 'cyan',
+  'Voter ID': 'tertiary',
+  'ABHA Health ID': 'skyblue',
+  'Vehicle RC': 'red',
 }
 
 function MetaRow({ label, children }) {
@@ -26,19 +26,22 @@ function MetaRow({ label, children }) {
 export default function CredentialCard({ credential }) {
   const { t, i18n } = useTranslation()
   const headingId = `cred-heading-${credential.id}`
-  const color = CARD_COLORS[credential.type] ?? 'primary'
+  const accent = CARD_ACCENTS[credential.type] ?? 'primary'
 
   return (
     <Card
       aria-labelledby={headingId}
-      className={`credential-card ux4g-border-${color}`}
-      headerClassName={`ux4g-bg-${color}-soft`}
+      className={`credential-card card-accent-${accent}`}
+      headerClassName="credential-card-header"
       header={
         <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
           <h2 id={headingId} className="ux4g-heading-m-strong">
             {credential.type}
           </h2>
-          <span className={`ux4g-tag-tonal-${color} ux4g-tag-s`}>{t('card.verified')}</span>
+          <span className="credential-card-badge">
+            <Icon name="check" size={12} />
+            <span>{t('card.verified')}</span>
+          </span>
         </div>
       }
     >
