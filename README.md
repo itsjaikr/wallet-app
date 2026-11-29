@@ -10,7 +10,7 @@ A responsive, accessible **Verifiable Credential Wallet** Progressive Web App bu
 - **PWA & Offline Support (`public/sw.js`):**
   - Installable via `public/manifest.webmanifest` and 192px/512px PNG icons.
   - Pre-caches the app shell and Vite asset bundles on install.
-  - Network-first caching for `GET /api/credentials` (`credentials-v1` cache), falling back to cached data when offline or returning `503` if uncached.
+  - Network-first caching for `GET /api/credentials.json` (`credentials-v1` cache), falling back to cached data when offline or returning `503` if uncached.
   - Live online/offline indicator in the header and an offline warning banner on the dashboard.
 - **Internationalization (`i18next`):** English (`en`) and Hindi (`hi`) translations with persisted language selection (`localStorage`) and locale-aware date formatting.
 - **Responsive Layout:** Adapts across mobile (single column, full-width actions), tablet (2 equal columns), and desktop (auto-fill grid) with uniform card heights.
@@ -52,7 +52,7 @@ The Service Worker registers only in production builds (`import.meta.env.PROD`).
 
 ```text
 public/
-  api/credentials          # Static JSON mock API (GET /api/credentials)
+  api/credentials.json     # Static JSON mock API (GET /api/credentials.json)
   icons/                   # 192px & 512px PWA icons
   manifest.webmanifest     # Web App Manifest
   sw.js                    # Service Worker (shell + network-first credentials cache)
@@ -78,5 +78,5 @@ src/
 
 ## Security Notes
 
-- All credential data in `public/api/credentials` is synthetic sandbox data.
-- Caching `/api/credentials` in Cache Storage stores the response on disk for offline availability; `AuthProvider` clears the `credentials-v1` cache on logout.
+- All credential data in `public/api/credentials.json` is synthetic sandbox data.
+- Caching `/api/credentials.json` in Cache Storage stores the response on disk for offline availability; `AuthProvider` clears the `credentials-v1` cache on logout.

@@ -1,5 +1,5 @@
 const SHELL_CACHE = 'wallet-shell-v1'
-// Keep CREDENTIALS_CACHE and the /api/credentials path in sync with src/config.js.
+// Keep CREDENTIALS_CACHE and the /api/credentials.json path in sync with src/config.js.
 const CREDENTIALS_CACHE = 'credentials-v1'
 const VALID_CACHES = new Set([SHELL_CACHE, CREDENTIALS_CACHE])
 
@@ -94,7 +94,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  if (url.pathname === '/api/credentials') {
+  if (url.pathname === '/api/credentials.json') {
     event.respondWith(handleCredentialsRequest(request))
     return
   }

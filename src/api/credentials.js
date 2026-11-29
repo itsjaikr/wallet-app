@@ -24,7 +24,7 @@ async function parseCredentialList(res, signal) {
   return data
 }
 
-/** GET /api/credentials. Supports the sandbox switches in devSandbox.js (?mock=error | ?mock=empty). */
+/** GET /api/credentials.json. Supports the sandbox switches in devSandbox.js (?mock=error | ?mock=empty). */
 export async function fetchCredentials({ signal } = {}) {
   const mock = getMockMode()
 
