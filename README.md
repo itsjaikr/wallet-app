@@ -14,3 +14,7 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## GitHub Pages deployment
+
+Before deploying, a repository administrator must enable GitHub Pages in **Settings → Pages** and select **GitHub Actions** as the build and deployment source. The deployment workflow builds on pushes to `main` and can also be run manually.
