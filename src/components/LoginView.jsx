@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../state/contexts.js'
 import LanguageSwitcher from './common/LanguageSwitcher.jsx'
@@ -25,6 +25,8 @@ export default function LoginView() {
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [authError, setAuthError] = useState('')
+  const emailRef = useRef(null)
+  const passwordRef = useRef(null)
 
   // Shared by both inputs: the input's `name` selects the field to update.
   const handleChange = (e) => {
@@ -40,6 +42,8 @@ export default function LoginView() {
     const nextErrors = validateLogin({ email, password: values.password }, t)
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
+      if (nextErrors.email) emailRef.current?.focus()
+      else if (nextErrors.password) passwordRef.current?.focus()
       return
     }
     const ok = await login(email, values.password)
@@ -61,19 +65,23 @@ export default function LoginView() {
           <form onSubmit={handleSubmit} noValidate className="ux4g-d-flex ux4g-flex-column ux4g-gap-m">
             {authError && <Alert variant="error">{authError}</Alert>}
             <Input
+              ref={emailRef}
               label={t('auth.emailLabel')}
               name="email"
               type="email"
               autoComplete="email"
+              required
               value={values.email}
               error={errors.email}
               onChange={handleChange}
             />
             <Input
+              ref={passwordRef}
               label={t('auth.passwordLabel')}
               name="password"
               type="password"
               autoComplete="current-password"
+              required
               value={values.password}
               error={errors.password}
               onChange={handleChange}

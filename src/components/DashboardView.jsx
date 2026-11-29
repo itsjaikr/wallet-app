@@ -16,6 +16,7 @@ function MockStateSwitcher({ value, onChange }) {
   return (
     <div
       role="group"
+      lang="en"
       aria-label={t('dashboard.simulateState')}
       className="ux4g-d-inline-flex ux4g-gap-2xs"
     >
@@ -111,7 +112,7 @@ export default function DashboardView() {
   const isLoading = status === CREDENTIALS_STATUS.LOADING
 
   return (
-    <main className="app-container dashboard-main" aria-busy={isLoading}>
+    <main id="main-content" tabIndex={-1} className="app-container dashboard-main" aria-busy={isLoading}>
       {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
       <DashboardHeader
         isLoading={isLoading}

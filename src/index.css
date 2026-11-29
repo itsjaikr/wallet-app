@@ -19,6 +19,32 @@
   border: 0;
 }
 
+/* Keyboard skip link: hidden until focused (WCAG 2.4.1). */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background-color: var(--ux4g-color-primary-600, #4a2bc2);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Ensure small toggle buttons comfortably exceed WCAG 2.2 SC 2.5.8 (24x24px minimum). */
+.ux4g-btn-xs {
+  min-width: 2rem;
+  min-height: 2rem;
+  justify-content: center;
+}
+
 /* Responsive page container with fluid horizontal gutters */
 .app-container {
   width: 100%;
@@ -120,78 +146,44 @@
 }
 
 .credential-card {
+  --card-accent: var(--ux4g-color-primary-600);
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-color: var(--card-border, var(--ux4g-color-primary-300));
+  border: 1px solid color-mix(in srgb, var(--card-accent) 26%, transparent);
+  border-top: 4px solid var(--card-accent);
 }
 
 .credential-card-header {
-  background-color: var(--card-header-bg, var(--ux4g-color-primary-50));
+  background-color: color-mix(in srgb, var(--card-accent) 11%, #ffffff);
+  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 18%, transparent);
 }
 
 .credential-card-badge {
-  background-color: var(--card-badge-bg, var(--ux4g-color-primary-100));
-  color: var(--card-badge-fg, var(--ux4g-color-primary-800));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--card-accent);
+  border: 1px solid color-mix(in srgb, var(--card-accent) 30%, transparent);
 }
 
-.card-accent-primary {
-  --card-border: var(--ux4g-color-primary-300);
-  --card-header-bg: var(--ux4g-color-primary-50);
-  --card-badge-bg: var(--ux4g-color-primary-100);
-  --card-badge-fg: var(--ux4g-color-primary-800);
-}
-
-.card-accent-blue {
-  --card-border: var(--ux4g-color-blue-300);
-  --card-header-bg: var(--ux4g-color-blue-50);
-  --card-badge-bg: var(--ux4g-color-blue-100);
-  --card-badge-fg: var(--ux4g-color-blue-800);
-}
-
-.card-accent-green {
-  --card-border: var(--ux4g-color-green-300);
-  --card-header-bg: var(--ux4g-color-green-50);
-  --card-badge-bg: var(--ux4g-color-green-100);
-  --card-badge-fg: var(--ux4g-color-green-800);
-}
-
-.card-accent-orange {
-  --card-border: var(--ux4g-color-orange-300);
-  --card-header-bg: var(--ux4g-color-orange-50);
-  --card-badge-bg: var(--ux4g-color-orange-100);
-  --card-badge-fg: var(--ux4g-color-orange-800);
-}
-
-.card-accent-cyan {
-  --card-border: var(--ux4g-color-cyan-400);
-  --card-header-bg: var(--ux4g-color-cyan-50);
-  --card-badge-bg: var(--ux4g-color-cyan-100);
-  --card-badge-fg: var(--ux4g-color-cyan-800);
-}
-
-.card-accent-tertiary {
-  --card-border: var(--ux4g-color-tertiary-300);
-  --card-header-bg: var(--ux4g-color-tertiary-50);
-  --card-badge-bg: var(--ux4g-color-tertiary-100);
-  --card-badge-fg: var(--ux4g-color-tertiary-800);
-}
-
-.card-accent-skyblue {
-  --card-border: var(--ux4g-color-skyblue-300);
-  --card-header-bg: var(--ux4g-color-skyblue-50);
-  --card-badge-bg: var(--ux4g-color-skyblue-100);
-  --card-badge-fg: var(--ux4g-color-skyblue-800);
-}
-
-.card-accent-red {
-  --card-border: var(--ux4g-color-red-300);
-  --card-header-bg: var(--ux4g-color-red-50);
-  --card-badge-bg: var(--ux4g-color-red-100);
-  --card-badge-fg: var(--ux4g-color-red-800);
-}
+.card-accent-primary { --card-accent: var(--ux4g-color-primary-600); }
+.card-accent-blue { --card-accent: var(--ux4g-color-blue-700); }
+.card-accent-green { --card-accent: var(--ux4g-color-green-700); }
+.card-accent-orange { --card-accent: var(--ux4g-color-orange-800); }
+.card-accent-cyan { --card-accent: var(--ux4g-color-cyan-800); }
+.card-accent-tertiary { --card-accent: var(--ux4g-color-tertiary-700); }
+.card-accent-skyblue { --card-accent: var(--ux4g-color-skyblue-700); }
+.card-accent-red { --card-accent: var(--ux4g-color-red-700); }
 
 .credential-card .ux4g-card-body {
   flex: 1;
@@ -278,5 +270,28 @@
 
   .secure-mask {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Respect user motion preferences (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  .secure-mask-loader-bar {
+    animation: none;
+  }
+}
+
+/* Preserve borders and countdown visibility in Windows High Contrast / Forced Colors mode. */
+@media (forced-colors: active) {
+  .credential-card {
+    border: 1px solid CanvasText;
+    border-top: 4px solid Highlight;
+  }
+
+  .secure-mask-loader {
+    border: 1px solid CanvasText;
+  }
+
+  .secure-mask-loader-bar {
+    background-color: Highlight;
   }
 }

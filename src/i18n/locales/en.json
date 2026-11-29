@@ -3,6 +3,7 @@
     "title": "Credential Wallet"
   },
   "common": {
+    "skipToContent": "Skip to main content",
     "language": "Language",
     "online": "Online",
     "offline": "Offline",
