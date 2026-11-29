@@ -125,6 +125,72 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-color: var(--card-border, var(--ux4g-color-primary-300));
+}
+
+.credential-card-header {
+  background-color: var(--card-header-bg, var(--ux4g-color-primary-50));
+}
+
+.credential-card-badge {
+  background-color: var(--card-badge-bg, var(--ux4g-color-primary-100));
+  color: var(--card-badge-fg, var(--ux4g-color-primary-800));
+}
+
+.card-accent-primary {
+  --card-border: var(--ux4g-color-primary-300);
+  --card-header-bg: var(--ux4g-color-primary-50);
+  --card-badge-bg: var(--ux4g-color-primary-100);
+  --card-badge-fg: var(--ux4g-color-primary-800);
+}
+
+.card-accent-blue {
+  --card-border: var(--ux4g-color-blue-300);
+  --card-header-bg: var(--ux4g-color-blue-50);
+  --card-badge-bg: var(--ux4g-color-blue-100);
+  --card-badge-fg: var(--ux4g-color-blue-800);
+}
+
+.card-accent-green {
+  --card-border: var(--ux4g-color-green-300);
+  --card-header-bg: var(--ux4g-color-green-50);
+  --card-badge-bg: var(--ux4g-color-green-100);
+  --card-badge-fg: var(--ux4g-color-green-800);
+}
+
+.card-accent-orange {
+  --card-border: var(--ux4g-color-orange-300);
+  --card-header-bg: var(--ux4g-color-orange-50);
+  --card-badge-bg: var(--ux4g-color-orange-100);
+  --card-badge-fg: var(--ux4g-color-orange-800);
+}
+
+.card-accent-cyan {
+  --card-border: var(--ux4g-color-cyan-400);
+  --card-header-bg: var(--ux4g-color-cyan-50);
+  --card-badge-bg: var(--ux4g-color-cyan-100);
+  --card-badge-fg: var(--ux4g-color-cyan-800);
+}
+
+.card-accent-tertiary {
+  --card-border: var(--ux4g-color-tertiary-300);
+  --card-header-bg: var(--ux4g-color-tertiary-50);
+  --card-badge-bg: var(--ux4g-color-tertiary-100);
+  --card-badge-fg: var(--ux4g-color-tertiary-800);
+}
+
+.card-accent-skyblue {
+  --card-border: var(--ux4g-color-skyblue-300);
+  --card-header-bg: var(--ux4g-color-skyblue-50);
+  --card-badge-bg: var(--ux4g-color-skyblue-100);
+  --card-badge-fg: var(--ux4g-color-skyblue-800);
+}
+
+.card-accent-red {
+  --card-border: var(--ux4g-color-red-300);
+  --card-header-bg: var(--ux4g-color-red-50);
+  --card-badge-bg: var(--ux4g-color-red-100);
+  --card-badge-fg: var(--ux4g-color-red-800);
 }
 
 .credential-card .ux4g-card-body {
