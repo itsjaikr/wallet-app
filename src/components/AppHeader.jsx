@@ -8,17 +8,18 @@ export default function AppHeader() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
   const isOnline = useOnlineStatus()
+  const statusLabel = t(isOnline ? 'common.online' : 'common.offline')
 
   const statusBadge = (
     <span
       role="status"
-      aria-label={isOnline ? t('common.online') : t('common.offline')}
+      aria-label={statusLabel}
       className={`ux4g-d-inline-flex ux4g-ai-center ux4g-gap-2xs ux4g-tag-s ${
         isOnline ? 'ux4g-tag-tonal-success' : 'ux4g-tag-tonal-warning'
       }`}
     >
       <Icon name={isOnline ? 'wifi' : 'wifi-off'} />
-      <span>{isOnline ? t('common.online') : t('common.offline')}</span>
+      <span>{statusLabel}</span>
     </span>
   )
 

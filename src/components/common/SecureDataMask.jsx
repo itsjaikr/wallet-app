@@ -16,8 +16,6 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
   const valueId = useId()
 
   const isRevealed = revealedValue !== null
-  const masked = maskValue(value)
-  const lastChars = getLastChars(value)
 
   const clearTimer = () => {
     clearTimeout(timerRef.current)
@@ -40,34 +38,48 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
 
   useEffect(() => clearTimer, [])
 
-  const maskedAriaLabel = lastChars
-    ? t('mask.hiddenWithLast', { label, lastChars })
-    : t('mask.hiddenLabel', { label })
+  // Everything that differs between the hidden and revealed states, described in one place.
+  const lastChars = getLastChars(value)
+  const view = isRevealed
+    ? {
+        displayValue: revealedValue,
+        valueAriaLabel: undefined, // the visible value is its own accessible name
+        buttonVariant: 'outline-neutral',
+        buttonText: t('mask.hide'),
+        buttonAriaLabel: t('mask.hideLabel', { label }),
+        onToggle: hide,
+      }
+    : {
+        displayValue: maskValue(value),
+        valueAriaLabel: lastChars
+          ? t('mask.hiddenWithLast', { label, lastChars })
+          : t('mask.hiddenLabel', { label }),
+        buttonVariant: 'outline-primary',
+        buttonText: t('mask.reveal'),
+        buttonAriaLabel: t('mask.revealLabel', { label }),
+        onToggle: reveal,
+      }
 
   const valueDisplay = (
     <div className="secure-mask-info">
       <div className="ux4g-label-s-default ux4g-text-neutral-secondary">{label}</div>
-      <span
-        id={valueId}
-        className="ux4g-body-m-strong secure-value"
-        aria-label={isRevealed ? undefined : maskedAriaLabel}
-      >
-        {isRevealed ? revealedValue : masked}
+      <span id={valueId} className="ux4g-body-m-strong secure-value" aria-label={view.valueAriaLabel}>
+        {view.displayValue}
       </span>
     </div>
   )
 
   const toggleButton = (
     <Button
-      variant={isRevealed ? 'outline-neutral' : 'outline-primary'}
+      variant={view.buttonVariant}
       size="m"
       className="secure-mask-btn"
-      onClick={isRevealed ? hide : reveal}
+      onClick={view.onToggle}
       aria-pressed={isRevealed}
       aria-controls={valueId}
-      aria-label={isRevealed ? t('mask.hideLabel', { label }) : t('mask.revealLabel', { label })}
+      aria-label={view.buttonAriaLabel}
     >
-      {isRevealed ? t('mask.hide') : t('mask.reveal')}
+      {view.buttonText}
     </Button>
   )
 
