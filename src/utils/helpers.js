@@ -46,3 +46,10 @@ function createSafeStorage(getStorage) {
 
 export const safeSessionStorage = createSafeStorage(() => sessionStorage)
 export const safeLocalStorage = createSafeStorage(() => localStorage)
+
+/** Returns the lowercase hex SHA-256 digest of `text` using Web Crypto. */
+export async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}

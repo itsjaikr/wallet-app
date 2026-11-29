@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { USER_STORAGE_KEY } from '../config.js'
-import { safeSessionStorage } from '../utils/helpers.js'
+import { ALLOWED_CREDENTIAL_HASH, USER_STORAGE_KEY } from '../config.js'
+import { safeSessionStorage, sha256Hex } from '../utils/helpers.js'
 import { AuthContext } from './contexts.js'
 
 function readStoredUser() {
@@ -18,15 +18,19 @@ function readStoredUser() {
   return null
 }
 
-// Mock auth: sessionStorage keeps the user only for the current tab session.
+// Mock auth: verifies against the SHA-256 credential hash and keeps session in sessionStorage.
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser)
 
-  const login = useCallback((email) => {
+  const login = useCallback(async (email, password) => {
+    const hash = await sha256Hex(`${email.toLowerCase()}:${password}`)
+    if (hash !== ALLOWED_CREDENTIAL_HASH) return false
+
     // Store only non-sensitive display identity; never persist passwords.
     const next = { name: email.split('@')[0], email }
     safeSessionStorage.set(USER_STORAGE_KEY, JSON.stringify(next))
     setUser(next)
+    return true
   }, [])
 
   const logout = useCallback(() => {

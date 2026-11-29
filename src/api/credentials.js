@@ -6,11 +6,11 @@ function makeError(key, params) {
   return Object.assign(new Error(key), { key, params })
 }
 
-/** Returns credentials from the local JSON file (supports ?mock=error and ?mock=empty). */
-export async function fetchCredentials(signal) {
-  const mock = new URLSearchParams(window.location.search).get('mock')
+/** Returns credentials from the local JSON file (supports 'error' and 'empty' mock modes). */
+export async function fetchCredentials(signal, mockMode) {
+  const mode = mockMode ?? new URLSearchParams(window.location.search).get('mock')
   if (DEV_DELAY_MS) await new Promise((resolve) => setTimeout(resolve, DEV_DELAY_MS))
   signal?.throwIfAborted()
-  if (mock === 'error') throw makeError('errors.load')
-  return mock === 'empty' ? [] : credentialsData
+  if (mode === 'error') throw makeError('errors.load')
+  return mode === 'empty' ? [] : credentialsData
 }

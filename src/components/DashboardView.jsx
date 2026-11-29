@@ -1,10 +1,43 @@
 import { useTranslation } from 'react-i18next'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
-import { CREDENTIALS_STATUS, useAuth, useCredentials } from '../state/contexts.js'
+import { CREDENTIALS_STATUS, useCredentials } from '../state/contexts.js'
 import CredentialCard from './CredentialCard.jsx'
 import { Alert, Button, EmptyState, Spinner } from './common/ui.jsx'
 
-function DashboardHeader({ isLoading, onRefresh }) {
+const MOCK_STATES = [
+  { id: 'normal', label: 'Normal' },
+  { id: 'error', label: 'Error' },
+  { id: 'empty', label: 'Empty' },
+]
+
+function MockStateSwitcher({ value, onChange }) {
+  const { t } = useTranslation()
+
+  return (
+    <div
+      role="group"
+      aria-label={t('dashboard.simulateState')}
+      className="ux4g-d-inline-flex ux4g-gap-2xs"
+    >
+      {MOCK_STATES.map(({ id, label }) => {
+        const active = value === id
+        return (
+          <Button
+            key={id}
+            variant={active ? 'primary' : 'outline-neutral'}
+            size="xs"
+            aria-pressed={active}
+            onClick={() => onChange(id)}
+          >
+            {label}
+          </Button>
+        )
+      })}
+    </div>
+  )
+}
+
+function DashboardHeader({ isLoading, mockMode, onMockModeChange, onRefresh }) {
   const { t } = useTranslation()
 
   return (
@@ -13,22 +46,24 @@ function DashboardHeader({ isLoading, onRefresh }) {
         <h1 className="ux4g-heading-l-strong">{t('dashboard.title')}</h1>
         <p className="ux4g-body-m-default ux4g-text-neutral-secondary">{t('dashboard.subtitle')}</p>
       </div>
-      <Button
-        variant="outline-primary"
-        size="s"
-        className="dashboard-refresh-btn"
-        onClick={onRefresh}
-        disabled={isLoading}
-      >
-        {t('common.refresh')}
-      </Button>
+      <div className="dashboard-header-actions">
+        <MockStateSwitcher value={mockMode} onChange={onMockModeChange} />
+        <Button
+          variant="outline-primary"
+          size="s"
+          className="dashboard-refresh-btn"
+          onClick={onRefresh}
+          disabled={isLoading}
+        >
+          {t('common.refresh')}
+        </Button>
+      </div>
     </div>
   )
 }
 
 function CredentialsContent() {
   const { t } = useTranslation()
-  const { user } = useAuth()
   const { status, items, error, loadCredentials } = useCredentials()
 
   if (status === CREDENTIALS_STATUS.LOADING) {
@@ -62,7 +97,7 @@ function CredentialsContent() {
     <ul className="credential-list" aria-label={t('dashboard.listLabel')}>
       {items.map((credential) => (
         <li key={credential.id}>
-          <CredentialCard credential={credential} holderName={user.name} />
+          <CredentialCard credential={credential} />
         </li>
       ))}
     </ul>
@@ -71,14 +106,19 @@ function CredentialsContent() {
 
 export default function DashboardView() {
   const { t } = useTranslation()
-  const { status, loadCredentials } = useCredentials()
+  const { status, mockMode, setMockMode, loadCredentials } = useCredentials()
   const isOnline = useOnlineStatus()
   const isLoading = status === CREDENTIALS_STATUS.LOADING
 
   return (
     <main className="app-container dashboard-main" aria-busy={isLoading}>
       {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
-      <DashboardHeader isLoading={isLoading} onRefresh={loadCredentials} />
+      <DashboardHeader
+        isLoading={isLoading}
+        mockMode={mockMode}
+        onMockModeChange={setMockMode}
+        onRefresh={loadCredentials}
+      />
       <CredentialsContent />
     </main>
   )

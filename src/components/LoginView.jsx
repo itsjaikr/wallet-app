@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../state/contexts.js'
 import LanguageSwitcher from './common/LanguageSwitcher.jsx'
-import { Button, Card, Input } from './common/ui.jsx'
+import { Alert, Button, Card, Input } from './common/ui.jsx'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 6
@@ -24,15 +24,17 @@ export default function LoginView() {
   const { login } = useAuth()
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
+  const [authError, setAuthError] = useState('')
 
   // Shared by both inputs: the input's `name` selects the field to update.
   const handleChange = (e) => {
     const { name, value } = e.target
     setValues((prev) => ({ ...prev, [name]: value }))
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }))
+    if (authError) setAuthError('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const email = values.email.trim()
     const nextErrors = validateLogin({ email, password: values.password }, t)
@@ -40,7 +42,8 @@ export default function LoginView() {
       setErrors(nextErrors)
       return
     }
-    login(email)
+    const ok = await login(email, values.password)
+    if (!ok) setAuthError(t('auth.invalidCredentials'))
   }
 
   return (
@@ -56,6 +59,7 @@ export default function LoginView() {
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="ux4g-d-flex ux4g-flex-column ux4g-gap-m">
+            {authError && <Alert variant="error">{authError}</Alert>}
             <Input
               label={t('auth.emailLabel')}
               name="email"

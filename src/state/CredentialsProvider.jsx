@@ -2,11 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchCredentials } from '../api/credentials.js'
 import { CREDENTIALS_STATUS, CredentialsContext } from './contexts.js'
 
+const VALID_MOCK_MODES = new Set(['normal', 'error', 'empty'])
+
+function getInitialMockMode() {
+  const param = new URLSearchParams(window.location.search).get('mock')
+  return VALID_MOCK_MODES.has(param) ? param : 'normal'
+}
+
 /** Fetches credentials on mount, stores them in state, and exposes them via useCredentials(). */
 export default function CredentialsProvider({ children }) {
   const [status, setStatus] = useState(CREDENTIALS_STATUS.LOADING)
   const [items, setItems] = useState([])
   const [error, setError] = useState(null)
+  const [mockMode, setMockModeState] = useState(getInitialMockMode)
   const [requestId, setRequestId] = useState(0)
 
   const loadCredentials = useCallback(() => {
@@ -15,9 +23,19 @@ export default function CredentialsProvider({ children }) {
     setRequestId((n) => n + 1)
   }, [])
 
+  const setMockMode = useCallback(
+    (mode) => {
+      if (mode === mockMode) return
+      setStatus(CREDENTIALS_STATUS.LOADING)
+      setError(null)
+      setMockModeState(mode)
+    },
+    [mockMode],
+  )
+
   useEffect(() => {
     const controller = new AbortController()
-    fetchCredentials(controller.signal)
+    fetchCredentials(controller.signal, mockMode)
       .then((data) => {
         if (controller.signal.aborted) return
         setItems(data)
@@ -29,11 +47,11 @@ export default function CredentialsProvider({ children }) {
         setStatus(CREDENTIALS_STATUS.ERROR)
       })
     return () => controller.abort()
-  }, [requestId])
+  }, [requestId, mockMode])
 
   const value = useMemo(
-    () => ({ status, items, error, loadCredentials }),
-    [status, items, error, loadCredentials],
+    () => ({ status, items, error, mockMode, setMockMode, loadCredentials }),
+    [status, items, error, mockMode, setMockMode, loadCredentials],
   )
 
   return <CredentialsContext.Provider value={value}>{children}</CredentialsContext.Provider>
