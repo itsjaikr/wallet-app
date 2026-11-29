@@ -17,7 +17,7 @@ export function useAuth() {
   return ctx
 }
 
-/** Access credentials state: { status, items, error, loadCredentials } */
+/** Access credentials state: { status, items, error, mockMode, setMockMode, loadCredentials } */
 export function useCredentials() {
   const ctx = useContext(CredentialsContext)
   if (!ctx) throw new Error('useCredentials must be used within <CredentialsProvider>')
