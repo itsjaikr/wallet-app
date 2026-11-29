@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formatDate } from '../utils/date.js'
 import SecureDataMask from './common/SecureDataMask.jsx'
 import { Card } from './common/ui.jsx'
 
@@ -8,12 +9,6 @@ const CARD_COLORS = {
   'PAN Card': 'info',
   'eKYC Profile': 'success',
   'Driving Licence': 'warning',
-}
-
-function formatDate(isoDate, locale) {
-  const date = new Date(isoDate)
-  if (Number.isNaN(date.getTime())) return isoDate
-  return date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 function MetaRow({ label, children }) {

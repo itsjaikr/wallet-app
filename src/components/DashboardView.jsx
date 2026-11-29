@@ -84,7 +84,7 @@ export default function DashboardView() {
         items={items}
         error={error}
         onRetry={loadCredentials}
-        holderName={user?.name}
+        holderName={user.name}
       />
     </main>
   )
