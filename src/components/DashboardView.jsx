@@ -4,6 +4,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { CREDENTIALS_STATUS, useCredentials } from '../state/contexts.js'
 import CredentialCard from './CredentialCard.jsx'
 import { Alert, Button, EmptyState, Spinner } from './common/ui.jsx'
+import './DashboardView.css'
 
 const STATE_TABS = [
   { id: 'normal', label: 'Normal' },
@@ -125,15 +126,20 @@ function CredentialsContent() {
   )
 }
 
-export default function DashboardView() {
+function OfflineBanner() {
   const { t } = useTranslation()
-  const { status, mockMode, setMockMode, loadCredentials } = useCredentials()
   const isOnline = useOnlineStatus()
+  if (isOnline) return null
+  return <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>
+}
+
+export default function DashboardView() {
+  const { status, mockMode, setMockMode, loadCredentials } = useCredentials()
   const isLoading = status === CREDENTIALS_STATUS.LOADING
 
   return (
     <main id="main-content" tabIndex={-1} className="app-container dashboard-main" aria-busy={isLoading}>
-      {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
+      <OfflineBanner />
       <DashboardHeader isLoading={isLoading} onRefresh={loadCredentials} />
       <StateTabs value={mockMode} onChange={setMockMode} />
       <div id="credentials-panel" role="tabpanel" aria-labelledby={`state-tab-${mockMode}`}>
