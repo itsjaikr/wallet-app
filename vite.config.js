@@ -27,6 +27,7 @@ function mockCredentialsApi() {
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/wallet-app/',
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
