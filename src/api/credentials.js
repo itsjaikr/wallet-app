@@ -1,6 +1,5 @@
 import { CREDENTIALS_ENDPOINT } from '../config.js'
-
-const DEV_DELAY_MS = import.meta.env.DEV && import.meta.env.MODE !== 'test' ? 800 : 0
+import { DEV_LATENCY_MS, delay, getMockMode } from './devSandbox.js'
 
 /** Error carrying an i18n key so the UI can translate it in the active language. */
 export class CredentialsError extends Error {
@@ -12,34 +11,8 @@ export class CredentialsError extends Error {
   }
 }
 
-const wait = (ms, signal) =>
-  new Promise((resolve, reject) => {
-    if (signal?.aborted) return reject(signal.reason)
-    const onAbort = () => {
-      clearTimeout(id)
-      reject(signal.reason)
-    }
-    const id = setTimeout(() => {
-      signal?.removeEventListener('abort', onAbort)
-      resolve()
-    }, ms)
-    signal?.addEventListener('abort', onAbort, { once: true })
-  })
-
-/**
- * GET /api/credentials
- * Sandbox switches via page URL: ?mock=error | ?mock=empty
- */
-export async function fetchCredentials({ signal } = {}) {
-  const mock = new URLSearchParams(window.location.search).get('mock')
-
-  signal?.throwIfAborted()
-  if (DEV_DELAY_MS) await wait(DEV_DELAY_MS, signal)
-  if (mock === 'error') throw new CredentialsError('errors.load')
-
-  const res = await fetch(CREDENTIALS_ENDPOINT, { signal, headers: { Accept: 'application/json' } })
-  if (!res.ok) throw new CredentialsError('errors.http', { status: res.status })
-
+/** Parses the body as a JSON array; aborts propagate unchanged, anything else is "invalid response". */
+async function parseCredentialList(res, signal) {
   let data
   try {
     data = await res.json()
@@ -48,6 +21,20 @@ export async function fetchCredentials({ signal } = {}) {
     throw new CredentialsError('errors.invalidResponse')
   }
   if (!Array.isArray(data)) throw new CredentialsError('errors.invalidResponse')
+  return data
+}
 
-  return mock === 'empty' ? [] : data
+/** GET /api/credentials. Supports the sandbox switches in devSandbox.js (?mock=error | ?mock=empty). */
+export async function fetchCredentials({ signal } = {}) {
+  const mock = getMockMode()
+
+  signal?.throwIfAborted()
+  if (DEV_LATENCY_MS) await delay(DEV_LATENCY_MS, signal)
+  if (mock === 'error') throw new CredentialsError('errors.load')
+
+  const res = await fetch(CREDENTIALS_ENDPOINT, { signal, headers: { Accept: 'application/json' } })
+  if (!res.ok) throw new CredentialsError('errors.http', { status: res.status })
+
+  const credentials = await parseCredentialList(res, signal)
+  return mock === 'empty' ? [] : credentials
 }
