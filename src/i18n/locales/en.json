@@ -16,9 +16,13 @@
     "generic": "Something went wrong."
   },
   "auth": {
-    "subtitle": "Sandbox sign-in. Enter any name to view your test credentials.",
-    "nameLabel": "Name",
-    "nameRequired": "Please enter your name to continue.",
+    "subtitle": "Sandbox sign-in. Enter your email and password to view your test credentials.",
+    "emailLabel": "Email",
+    "emailRequired": "Please enter your email address.",
+    "emailInvalid": "Please enter a valid email address.",
+    "passwordLabel": "Password",
+    "passwordRequired": "Please enter your password.",
+    "passwordMinLength": "Password must be at least 6 characters.",
     "signIn": "Sign in",
     "signedInAs": "Signed in as",
     "logOut": "Log out"

@@ -30,6 +30,27 @@ export default function CredentialCard({ credential, holderName }) {
     </div>
   )
 
+  const metadata = (
+    <div className="ux4g-body-s-default ux4g-text-neutral-secondary">
+      <div>
+        <strong>{t('card.issuer')}:</strong> {credential.issuer}
+      </div>
+      <div>
+        <strong>{t('card.holder')}:</strong> {holderName || credential.holderName}
+      </div>
+      <div>
+        <strong>{t('card.issued')}:</strong> {formatDate(credential.issuedAt, i18n.language)}
+      </div>
+    </div>
+  )
+
+  const maskedSection = (
+    <div className="ux4g-mt-auto ux4g-d-flex ux4g-flex-column ux4g-gap-m">
+      <hr className="ux4g-divider-horizontal" />
+      <SecureDataMask label={credential.sensitiveLabel} value={credential.sensitiveValue} />
+    </div>
+  )
+
   return (
     <Card
       aria-labelledby={headingId}
@@ -38,26 +59,8 @@ export default function CredentialCard({ credential, holderName }) {
       headerClassName={`ux4g-bg-${color}-soft`}
     >
       <div className="ux4g-d-flex ux4g-flex-column ux4g-gap-m ux4g-h-100">
-        <div className="ux4g-body-s-default ux4g-text-neutral-secondary">
-          <div>
-            <strong>{t('card.issuer')}:</strong> {credential.issuer}
-          </div>
-          <div>
-            <strong>{t('card.holder')}:</strong> {holderName || credential.holderName}
-          </div>
-          <div>
-            <strong>{t('card.issued')}:</strong> {formatDate(credential.issuedAt, i18n.language)}
-          </div>
-        </div>
-
-        <div className="ux4g-mt-auto ux4g-d-flex ux4g-flex-column ux4g-gap-m">
-          <hr className="ux4g-divider-horizontal" />
-
-          <SecureDataMask
-            label={credential.sensitiveLabel}
-            value={credential.sensitiveValue}
-          />
-        </div>
+        {metadata}
+        {maskedSection}
       </div>
     </Card>
   )

@@ -18,38 +18,37 @@ export default function DashboardView() {
 
   const isLoading = status === 'loading'
 
-  return (
-    <main
-      className="app-container dashboard-main"
-      aria-busy={isLoading}
-    >
-      {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
-
-      <div className="dashboard-header">
-        <div className="dashboard-header-text">
-          <h1 className="ux4g-heading-l-strong">{t('dashboard.title')}</h1>
-          <p className="ux4g-body-m-default ux4g-text-neutral-secondary">
-            {t('dashboard.subtitle')}
-          </p>
-        </div>
-        <Button
-          variant="outline-primary"
-          size="s"
-          className="dashboard-refresh-btn"
-          onClick={loadCredentials}
-          disabled={isLoading}
-        >
-          {t('common.refresh')}
-        </Button>
+  const header = (
+    <div className="dashboard-header">
+      <div className="dashboard-header-text">
+        <h1 className="ux4g-heading-l-strong">{t('dashboard.title')}</h1>
+        <p className="ux4g-body-m-default ux4g-text-neutral-secondary">
+          {t('dashboard.subtitle')}
+        </p>
       </div>
+      <Button
+        variant="outline-primary"
+        size="s"
+        className="dashboard-refresh-btn"
+        onClick={loadCredentials}
+        disabled={isLoading}
+      >
+        {t('common.refresh')}
+      </Button>
+    </div>
+  )
 
-      {isLoading && (
+  function renderContent() {
+    if (isLoading) {
+      return (
         <div className="ux4g-d-flex ux4g-jc-center ux4g-py-xl">
           <Spinner label={t('dashboard.loading')} size="l" />
         </div>
-      )}
+      )
+    }
 
-      {status === 'error' && (
+    if (status === 'error') {
+      return (
         <Alert variant="error">
           <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-m ux4g-w-100 ux4g-flex-wrap">
             <span>{t(error.key, error.params)}</span>
@@ -58,27 +57,34 @@ export default function DashboardView() {
             </Button>
           </div>
         </Alert>
-      )}
+      )
+    }
 
-      {status === 'success' && items.length === 0 && (
+    if (items.length === 0) {
+      return (
         <EmptyState
           title={t('dashboard.emptyTitle')}
           description={t('dashboard.emptyDescription')}
         />
-      )}
+      )
+    }
 
-      {status === 'success' && items.length > 0 && (
-        <ul
-          className="credential-list"
-          aria-label={t('dashboard.listLabel')}
-        >
-          {items.map((credential) => (
-            <li key={credential.id}>
-              <CredentialCard credential={credential} holderName={user?.name} />
-            </li>
-          ))}
-        </ul>
-      )}
+    return (
+      <ul className="credential-list" aria-label={t('dashboard.listLabel')}>
+        {items.map((credential) => (
+          <li key={credential.id}>
+            <CredentialCard credential={credential} holderName={user?.name} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <main className="app-container dashboard-main" aria-busy={isLoading}>
+      {!isOnline && <Alert variant="warning">{t('dashboard.offlineBanner')}</Alert>}
+      {header}
+      {renderContent()}
     </main>
   )
 }
