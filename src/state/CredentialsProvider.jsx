@@ -4,9 +4,16 @@ import { CREDENTIALS_STATUS, CredentialsContext } from './contexts.js'
 
 const VALID_MOCK_MODES = new Set(['normal', 'error', 'empty'])
 
-function getInitialMockMode() {
+function getMockModeFromUrl() {
   const param = new URLSearchParams(window.location.search).get('mock')
   return VALID_MOCK_MODES.has(param) ? param : 'normal'
+}
+
+function updateUrlMockParam(mode) {
+  const url = new URL(window.location.href)
+  if (mode === 'normal') url.searchParams.delete('mock')
+  else url.searchParams.set('mock', mode)
+  window.history.replaceState(null, '', url)
 }
 
 /** Fetches credentials on mount, stores them in state, and exposes them via useCredentials(). */
@@ -14,7 +21,7 @@ export default function CredentialsProvider({ children }) {
   const [status, setStatus] = useState(CREDENTIALS_STATUS.LOADING)
   const [items, setItems] = useState([])
   const [error, setError] = useState(null)
-  const [mockMode, setMockModeState] = useState(getInitialMockMode)
+  const [mockMode, setMockModeState] = useState(getMockModeFromUrl)
   const [requestId, setRequestId] = useState(0)
 
   const loadCredentials = useCallback(() => {
@@ -25,13 +32,20 @@ export default function CredentialsProvider({ children }) {
 
   const setMockMode = useCallback(
     (mode) => {
-      if (mode === mockMode) return
+      if (!VALID_MOCK_MODES.has(mode) || mode === mockMode) return
+      updateUrlMockParam(mode)
       setStatus(CREDENTIALS_STATUS.LOADING)
       setError(null)
       setMockModeState(mode)
     },
     [mockMode],
   )
+
+  useEffect(() => {
+    const onPopState = () => setMockModeState(getMockModeFromUrl())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
