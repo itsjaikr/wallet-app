@@ -43,46 +43,39 @@ export default function LoginView() {
     login(email)
   }
 
-  const header = (
-    <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
-      <h1 id="login-title" className="ux4g-heading-l-strong">{t('app.title')}</h1>
-      <LanguageSwitcher />
-    </div>
-  )
-
-  const form = (
-    <form onSubmit={handleSubmit} noValidate className="ux4g-d-flex ux4g-flex-column ux4g-gap-m">
-      <Input
-        label={t('auth.emailLabel')}
-        name="email"
-        type="email"
-        autoComplete="email"
-        value={values.email}
-        error={errors.email}
-        onChange={handleChange}
-      />
-      <Input
-        label={t('auth.passwordLabel')}
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        value={values.password}
-        error={errors.password}
-        onChange={handleChange}
-      />
-      <Button type="submit" className="ux4g-mt-s ux4g-w-100">{t('auth.signIn')}</Button>
-    </form>
-  )
-
   return (
     <main className="app-container login-main">
       <div className="login-card-wrap">
         <Card as="section" aria-labelledby="login-title">
-          {header}
+          <div className="ux4g-d-flex ux4g-jc-between ux4g-ai-center ux4g-gap-s ux4g-flex-wrap">
+            <h1 id="login-title" className="ux4g-heading-l-strong">{t('app.title')}</h1>
+            <LanguageSwitcher />
+          </div>
           <p className="ux4g-body-m-default ux4g-text-neutral-secondary ux4g-mb-m">
             {t('auth.subtitle')}
           </p>
-          {form}
+
+          <form onSubmit={handleSubmit} noValidate className="ux4g-d-flex ux4g-flex-column ux4g-gap-m">
+            <Input
+              label={t('auth.emailLabel')}
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={values.email}
+              error={errors.email}
+              onChange={handleChange}
+            />
+            <Input
+              label={t('auth.passwordLabel')}
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={values.password}
+              error={errors.password}
+              onChange={handleChange}
+            />
+            <Button type="submit" className="ux4g-mt-s ux4g-w-100">{t('auth.signIn')}</Button>
+          </form>
         </Card>
       </div>
     </main>
