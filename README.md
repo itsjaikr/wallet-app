@@ -4,13 +4,12 @@ A responsive, accessible **Verifiable Credential Wallet** Progressive Web App bu
 
 ## Features
 
-- **Sandbox Authentication (`AuthProvider` / `LoginView`):** Tab-scoped mock sign-in stored in `sessionStorage` with accessible form validation (`aria-invalid`, `aria-describedby`, `role="alert"`). Logging out discards credentials state and deletes the offline `credentials-v1` cache.
+- **Sandbox Authentication (`AuthProvider` / `LoginView`):** Tab-scoped mock sign-in stored in `sessionStorage` with accessible form validation (`aria-invalid`, `aria-describedby`, `role="alert"`). Logging out discards credentials state.
 - **Masked Sensitive Data (`SecureDataMask`):** Sensitive credential numbers are masked by default (e.g., `XXXX-XXXX-9012`), preserving separators. Clicking or activating **Tap to Reveal** copies the value into local state and automatically clears it back to `null` after 10 seconds (or immediately on **Hide** / unmount).
 - **WCAG 2.1 AA Accessibility:** Native `<button>` controls with `aria-pressed`, `aria-controls`, descriptive masked `aria-label` text (e.g., *"Aadhaar number, hidden, ending in 9012"*), and an `aria-live="polite"` region announcing reveal/hide events.
 - **PWA & Offline Support (`public/sw.js`):**
   - Installable via `public/manifest.webmanifest` and 192px/512px PNG icons.
-  - Pre-caches the app shell and Vite asset bundles on install.
-  - Network-first caching for `GET /api/credentials.json` (`credentials-v1` cache), falling back to cached data when offline or returning `503` if uncached.
+  - Pre-caches the app shell and Vite asset bundles on install (including the bundled sandbox credentials).
   - Live online/offline indicator in the header and an offline warning banner on the dashboard.
 - **Internationalization (`i18next`):** English (`en`) and Hindi (`hi`) translations with persisted language selection (`localStorage`) and locale-aware date formatting.
 - **Responsive Layout:** Adapts across mobile (single column, full-width actions), tablet (2 equal columns), and desktop (auto-fill grid) with uniform card heights.
@@ -56,8 +55,8 @@ public/
   manifest.webmanifest     # Web App Manifest
   sw.js                    # Service Worker (shell + network-first credentials cache)
 src/
-  config.js                # Shared constants (endpoint, cache name, storage keys)
-  api/credentials.js       # Fetch wrapper with abort support and ?mock switches
+  config.js                # Shared storage keys
+  api/credentials.js       # Local JSON loader with ?mock=error / ?mock=empty switches
   components/
     common/
       ui.jsx               # Consolidated stateless UX4G primitives (Alert, Button, Card, EmptyState, Icon, Input, Spinner)
@@ -77,4 +76,3 @@ src/
 ## Security Notes
 
 - All credential data in `src/state/credentials.json` is synthetic sandbox data.
-- Caching `/api/credentials.json` in Cache Storage stores the response on disk for offline availability; `AuthProvider` clears the `credentials-v1` cache on logout.

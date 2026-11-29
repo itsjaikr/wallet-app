@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { CREDENTIALS_CACHE, USER_STORAGE_KEY } from '../config.js'
+import { USER_STORAGE_KEY } from '../config.js'
 import { safeSessionStorage } from '../utils/helpers.js'
 import { AuthContext } from './contexts.js'
 
@@ -31,9 +31,6 @@ export default function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     safeSessionStorage.remove(USER_STORAGE_KEY)
-    if (typeof caches !== 'undefined') {
-      caches.delete(CREDENTIALS_CACHE).catch(() => {})
-    }
     setUser(null)
   }, [])
 
