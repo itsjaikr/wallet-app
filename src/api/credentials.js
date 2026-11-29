@@ -10,6 +10,7 @@ function makeError(key, params) {
 export async function fetchCredentials(signal) {
   const mock = new URLSearchParams(window.location.search).get('mock')
   if (DEV_DELAY_MS) await new Promise((resolve) => setTimeout(resolve, DEV_DELAY_MS))
+  signal?.throwIfAborted()
   if (mock === 'error') throw makeError('errors.load')
 
   const res = await fetch(CREDENTIALS_ENDPOINT, {

@@ -13,7 +13,6 @@ function OnlineStatusBadge() {
   return (
     <span
       role="status"
-      aria-label={label}
       className={`ux4g-d-inline-flex ux4g-ai-center ux4g-gap-2xs ux4g-tag-s ux4g-tag-tonal-${tone}`}
     >
       <Icon name={isOnline ? 'wifi' : 'wifi-off'} />

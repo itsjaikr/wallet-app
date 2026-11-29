@@ -178,21 +178,21 @@
 }
 
 /* Tablet: 2 equal columns */
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   .credential-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* Wide desktop: responsive auto-fill up to 3-4 columns */
-@media (min-width: 72rem) {
+@media (width >= 72rem) {
   .credential-list {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   }
 }
 
 /* Small mobile adjustments */
-@media (max-width: 39.99rem) {
+@media (width < 40rem) {
   .app-navbar-actions {
     width: 100%;
     justify-content: space-between;

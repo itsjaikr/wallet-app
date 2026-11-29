@@ -39,7 +39,7 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
   useEffect(() => clearTimer, [])
 
   // Everything that differs between the hidden and revealed states, described in one place.
-  const lastChars = getLastChars(value)
+  const lastChars = isRevealed ? '' : getLastChars(value)
   const view = isRevealed
     ? {
         displayValue: revealedValue,
@@ -93,7 +93,7 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
 /** Bar that shrinks to zero over `durationMs`, showing the time left before re-masking. */
 function RevealCountdown({ durationMs }) {
   return (
-    <div className="secure-mask-loader" data-testid="unmask-loader" aria-hidden="true">
+    <div className="secure-mask-loader" aria-hidden="true">
       <div className="secure-mask-loader-bar" style={{ animationDuration: `${durationMs}ms` }} />
     </div>
   )

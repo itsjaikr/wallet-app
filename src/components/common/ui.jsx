@@ -64,19 +64,12 @@ export function Alert({ variant = 'info', children }) {
  * variant: primary | outline-primary | tonal-primary | text-primary | danger | outline-neutral ...
  * size: xs | s | m | l | xl
  */
-export function Button({ variant = 'primary', size = 'm', type = 'button', className = '', ...props }) {
+export function Button({ variant = 'primary', size = 'm', type = 'button', className, ...props }) {
   return <button type={type} className={cx(`ux4g-btn-${variant}`, `ux4g-btn-${size}`, className)} {...props} />
 }
 
 /** UX4G outlined vertical card. Renders as <article> by default for semantic grouping. */
-export function Card({
-  as: Tag = 'article',
-  header,
-  headerClassName = '',
-  className = '',
-  children,
-  ...props
-}) {
+export function Card({ as: Tag = 'article', header, headerClassName, className, children, ...props }) {
   return (
     <Tag className={cx('ux4g-card ux4g-card-outline ux4g-card-vertical', className)} {...props}>
       {header && <div className={cx('ux4g-card-header', headerClassName)}>{header}</div>}

@@ -34,7 +34,7 @@ function CredentialsContent() {
   if (status === CREDENTIALS_STATUS.LOADING) {
     return (
       <div className="ux4g-d-flex ux4g-jc-center ux4g-py-xl">
-        <Spinner label={t('dashboard.loading')} size="l" />
+        <Spinner label={t('dashboard.loading')} />
       </div>
     )
   }
@@ -62,7 +62,7 @@ function CredentialsContent() {
     <ul className="credential-list" aria-label={t('dashboard.listLabel')}>
       {items.map((credential) => (
         <li key={credential.id}>
-          <CredentialCard credential={credential} holderName={user?.name} />
+          <CredentialCard credential={credential} holderName={user.name} />
         </li>
       ))}
     </ul>
