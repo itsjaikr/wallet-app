@@ -1,15 +1,22 @@
 const SHELL_CACHE = 'wallet-shell-v1'
-// Keep CREDENTIALS_CACHE and the /api/credentials.json path in sync with src/config.js.
+// Keep CREDENTIALS_CACHE and the api/credentials.json path in sync with src/config.js.
 const CREDENTIALS_CACHE = 'credentials-v1'
 const VALID_CACHES = new Set([SHELL_CACHE, CREDENTIALS_CACHE])
 
+// Derive the deployment base path from the SW scope (e.g. '/wallet-app/' on GitHub Pages, or '/').
+const BASE_PATH = new URL(self.registration.scope).pathname
+const withBase = (path) => `${BASE_PATH}${path}`
+
+const INDEX_URL = withBase('index.html')
+const CREDENTIALS_PATH = withBase('api/credentials.json')
+
 const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  BASE_PATH,
+  INDEX_URL,
+  withBase('manifest.webmanifest'),
+  withBase('favicon.svg'),
+  withBase('icons/icon-192.png'),
+  withBase('icons/icon-512.png'),
 ]
 
 async function precacheShell() {
@@ -18,8 +25,10 @@ async function precacheShell() {
 
   // Vite's hashed bundles load before this worker controls the page, so they must be precached here.
   try {
-    const html = await (await cache.match('/index.html')).text()
-    const bundles = new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]))
+    const html = await (await cache.match(INDEX_URL)).text()
+    const escapedBase = BASE_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const bundleRe = new RegExp(`(?:src|href)="(${escapedBase}assets/[^"]+)"`, 'g')
+    const bundles = new Set([...html.matchAll(bundleRe)].map((m) => m[1]))
     await cache.addAll([...bundles])
   } catch {
     // Best effort: bundles are still cached on first request.
@@ -68,9 +77,9 @@ async function handleCredentialsRequest(request) {
 async function handleNavigationRequest(request) {
   const cache = await caches.open(SHELL_CACHE)
   try {
-    return await fetchAndCache(cache, request, '/index.html')
+    return await fetchAndCache(cache, request, INDEX_URL)
   } catch {
-    return (await cache.match('/index.html')) || Response.error()
+    return (await cache.match(INDEX_URL)) || Response.error()
   }
 }
 
@@ -94,7 +103,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  if (url.pathname === '/api/credentials.json') {
+  if (url.pathname === CREDENTIALS_PATH) {
     event.respondWith(handleCredentialsRequest(request))
     return
   }

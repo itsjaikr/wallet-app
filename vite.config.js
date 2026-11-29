@@ -5,12 +5,12 @@ import { defineConfig } from 'vite'
 
 const CREDENTIALS_FILE = path.resolve(import.meta.dirname, 'src/state/credentials.json')
 
-/** Serves src/state/credentials.json at /api/credentials.json in dev and emits it in build. */
+/** Serves src/state/credentials.json at <base>api/credentials.json in dev and emits it in build. */
 function mockCredentialsApi() {
   return {
     name: 'mock-credentials-api',
     configureServer(server) {
-      server.middlewares.use('/api/credentials.json', (_req, res) => {
+      server.middlewares.use(`${server.config.base}api/credentials.json`, (_req, res) => {
         res.setHeader('Content-Type', 'application/json')
         res.end(fs.readFileSync(CREDENTIALS_FILE))
       })
