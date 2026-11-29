@@ -1,0 +1,55 @@
+{
+  "app": {
+    "title": "Credential Wallet"
+  },
+  "common": {
+    "language": "Language",
+    "online": "Online",
+    "offline": "Offline",
+    "refresh": "Refresh",
+    "retry": "Retry"
+  },
+  "errors": {
+    "load": "Unable to load credentials. Please try again.",
+    "http": "Request failed ({{status}})",
+    "invalidResponse": "Received an unexpected response from the server.",
+    "generic": "Something went wrong."
+  },
+  "auth": {
+    "subtitle": "Sandbox sign-in. Enter your email and password to view your test credentials.",
+    "emailLabel": "Email",
+    "emailRequired": "Please enter your email address.",
+    "emailInvalid": "Please enter a valid email address.",
+    "passwordLabel": "Password",
+    "passwordRequired": "Please enter your password.",
+    "passwordMinLength": "Password must be at least 6 characters.",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as",
+    "logOut": "Log out"
+  },
+  "dashboard": {
+    "title": "My Credentials",
+    "subtitle": "Sensitive numbers stay masked and re-hide automatically after 10 seconds.",
+    "offlineBanner": "Offline – showing last saved data",
+    "loading": "Loading credentials",
+    "listLabel": "Digital credentials",
+    "emptyTitle": "No credentials yet",
+    "emptyDescription": "Your verifiable credentials will appear here once issued."
+  },
+  "card": {
+    "verified": "Verified",
+    "issuer": "Issuer",
+    "holder": "Holder",
+    "issued": "Issued"
+  },
+  "mask": {
+    "reveal": "Tap to Reveal",
+    "hide": "Hide",
+    "revealLabel": "Reveal {{label}}",
+    "hideLabel": "Hide {{label}}",
+    "hiddenWithLast": "{{label}}, hidden, ending in {{lastChars}}",
+    "hiddenLabel": "{{label}}, hidden",
+    "revealedAnnouncement": "{{label}} revealed. It will hide in {{seconds}} seconds.",
+    "hiddenAnnouncement": "{{label}} hidden."
+  }
+}
