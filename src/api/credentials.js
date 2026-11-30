@@ -1,4 +1,4 @@
-import credentialsData from '../state/credentials.json'
+import { CREDENTIALS_ENDPOINT } from '../config.js'
 
 // Simulated network latency so Refresh/Retry/tab switches show the loading state in dev and prod.
 const FETCH_DELAY_MS = import.meta.env.MODE === 'test' ? 0 : 500
@@ -22,11 +22,21 @@ function wait(ms, signal) {
   })
 }
 
-/** Returns credentials from the local JSON file (supports 'error' and 'empty' mock modes). */
+/** Fetches GET /api/credentials (supports 'error' and 'empty' mock modes). */
 export async function fetchCredentials(signal, mockMode) {
   const mode = mockMode ?? new URLSearchParams(window.location.search).get('mock')
   if (FETCH_DELAY_MS) await wait(FETCH_DELAY_MS, signal)
   signal?.throwIfAborted()
   if (mode === 'error') throw makeError('errors.load')
-  return mode === 'empty' ? [] : credentialsData
+
+  const res = await fetch(CREDENTIALS_ENDPOINT, {
+    signal,
+    headers: { Accept: 'application/json' },
+  })
+  if (!res.ok) throw makeError('errors.http', { status: res.status })
+
+  const data = await res.json().catch(() => null)
+  if (!Array.isArray(data)) throw makeError('errors.invalidResponse')
+
+  return mode === 'empty' ? [] : data
 }
