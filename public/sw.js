@@ -1,9 +1,14 @@
 const SHELL_CACHE = 'wallet-shell-v1'
+// Keep CREDENTIALS_CACHE and the api/credentials path in sync with src/config.js.
+const CREDENTIALS_CACHE = 'credentials-v1'
+const VALID_CACHES = new Set([SHELL_CACHE, CREDENTIALS_CACHE])
 
 // Derive the deployment base path from the SW scope (e.g. '/wallet-app/' on GitHub Pages, or '/').
 const BASE_PATH = new URL(self.registration.scope).pathname
 const withBase = (path) => `${BASE_PATH}${path}`
+
 const INDEX_URL = withBase('index.html')
+const CREDENTIALS_PATH = withBase('api/credentials')
 
 const SHELL_ASSETS = [
   BASE_PATH,
@@ -36,7 +41,7 @@ self.addEventListener('install', (event) => {
 
 async function removeStaleCaches() {
   const keys = await caches.keys()
-  await Promise.all(keys.filter((key) => key !== SHELL_CACHE).map((key) => caches.delete(key)))
+  await Promise.all(keys.filter((key) => !VALID_CACHES.has(key)).map((key) => caches.delete(key)))
 }
 
 self.addEventListener('activate', (event) => {
@@ -48,6 +53,24 @@ async function fetchAndCache(cache, request, cacheKey = request) {
   const response = await fetch(request)
   if (response.ok) cache.put(cacheKey, response.clone())
   return response
+}
+
+function offlineCredentialsResponse() {
+  return new Response(JSON.stringify({ error: 'Offline and no cached credentials available.' }), {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+// Network-first for GET /api/credentials; serve the last cached list when offline.
+async function handleCredentialsRequest(request) {
+  const cache = await caches.open(CREDENTIALS_CACHE)
+  try {
+    return await fetchAndCache(cache, request)
+  } catch {
+    return (await cache.match(request)) ?? offlineCredentialsResponse()
+  }
 }
 
 // Network-first; every navigation is served the cached app shell when offline.
@@ -79,6 +102,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+
+  if (url.pathname === CREDENTIALS_PATH) {
+    event.respondWith(handleCredentialsRequest(request))
+    return
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(handleNavigationRequest(request))
