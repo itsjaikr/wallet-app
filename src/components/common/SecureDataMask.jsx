@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLastChars, maskValue } from '../../utils/helpers.js'
 import { Button } from './ui.jsx'
+import './SecureDataMask.css'
 
 /**
  * Displays a sensitive string masked by default (e.g. XXXX-XXXX-9012).
@@ -38,8 +39,13 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
 
   useEffect(() => clearTimer, [])
 
+  // Memoize masked output and trailing digits so regex work only runs when `value` changes.
+  const { masked, lastChars } = useMemo(
+    () => ({ masked: maskValue(value), lastChars: getLastChars(value) }),
+    [value],
+  )
+
   // Everything that differs between the hidden and revealed states, described in one place.
-  const lastChars = isRevealed ? '' : getLastChars(value)
   const view = isRevealed
     ? {
         displayValue: revealedValue,
@@ -50,7 +56,7 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
         onToggle: hide,
       }
     : {
-        displayValue: maskValue(value),
+        displayValue: masked,
         valueAriaLabel: lastChars
           ? t('mask.hiddenWithLast', { label, lastChars })
           : t('mask.hiddenLabel', { label }),
@@ -81,7 +87,7 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
         {view.buttonText}
       </Button>
 
-      {isRevealed && <RevealCountdown durationMs={timeoutMs} />}
+      <RevealCountdown active={isRevealed} durationMs={timeoutMs} />
 
       <span className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -90,11 +96,16 @@ export default function SecureDataMask({ value, label, timeoutMs = 10000 }) {
   )
 }
 
-/** Bar that shrinks to zero over `durationMs`, showing the time left before re-masking. */
-function RevealCountdown({ durationMs }) {
+/** Always reserves vertical space so revealing/hiding never shifts card height. */
+function RevealCountdown({ active, durationMs }) {
   return (
-    <div className="secure-mask-loader" aria-hidden="true">
-      <div className="secure-mask-loader-bar" style={{ animationDuration: `${durationMs}ms` }} />
+    <div
+      className={`secure-mask-loader${active ? ' secure-mask-loader-active' : ''}`}
+      aria-hidden="true"
+    >
+      {active && (
+        <div className="secure-mask-loader-bar" style={{ animationDuration: `${durationMs}ms` }} />
+      )}
     </div>
   )
 }

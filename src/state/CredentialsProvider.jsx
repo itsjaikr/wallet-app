@@ -42,7 +42,11 @@ export default function CredentialsProvider({ children }) {
   )
 
   useEffect(() => {
-    const onPopState = () => setMockModeState(getMockModeFromUrl())
+    const onPopState = () => {
+      setStatus(CREDENTIALS_STATUS.LOADING)
+      setError(null)
+      setMockModeState(getMockModeFromUrl())
+    }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])

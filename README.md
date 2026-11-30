@@ -1,18 +1,18 @@
 # Credential Wallet PWA
 
-A responsive, accessible **Verifiable Credential Wallet** Progressive Web App built with **Vite 8**, **React 19** (JavaScript), and **UX4G**. It displays sandbox digital credentials (Aadhaar, PAN Card, eKYC Profile, Driving Licence) with auto-masking sensitive fields, offline Service Worker caching, and English/Hindi localization.
+A responsive, accessible **Verifiable Credential Wallet** Progressive Web App built with **Vite 8**, **React 19** (JavaScript), and **UX4G**. It displays 8 sandbox digital credentials (Aadhaar, PAN Card, eKYC Profile, Driving Licence, Passport, Voter ID, ABHA Health ID, and Vehicle RC) with auto-masking sensitive fields, URL-synced resilience state tabs, offline Service Worker caching, and English/Hindi localization.
 
 ## Features
 
-- **Sandbox Authentication (`AuthProvider` / `LoginView`):** Tab-scoped mock sign-in stored in `sessionStorage` with accessible form validation (`aria-invalid`, `aria-describedby`, `role="alert"`). Logging out discards credentials state.
-- **Masked Sensitive Data (`SecureDataMask`):** Sensitive credential numbers are masked by default (e.g., `XXXX-XXXX-9012`), preserving separators. Clicking or activating **Tap to Reveal** copies the value into local state and automatically clears it back to `null` after 10 seconds (or immediately on **Hide** / unmount).
-- **WCAG 2.1 AA Accessibility:** Native `<button>` controls with `aria-pressed`, `aria-controls`, descriptive masked `aria-label` text (e.g., *"Aadhaar number, hidden, ending in 9012"*), and an `aria-live="polite"` region announcing reveal/hide events.
+- **Sandbox Authentication (`AuthProvider` / `LoginView`):** Single-credential sign-in verified via Web Crypto SHA-256 (`ALLOWED_CREDENTIAL_HASH`, overridable with `VITE_AUTH_HASH` at build time) so no plaintext credentials ship in the bundle or DOM. Tab-scoped session stored in `sessionStorage` with accessible form validation (`aria-invalid`, `aria-describedby`, `role="alert"`, focus-on-first-error). Logging out discards credentials state.
+- **Masked Sensitive Data (`SecureDataMask`):** Sensitive credential numbers are masked by default (e.g., `XXXX-XXXX-9012`), preserving separators. Clicking or activating **Tap to Reveal** copies the value into local state, displays a 10-second countdown progress bar, and automatically clears it back to `null` after 10 seconds (or immediately on **Hide** / unmount).
+- **WCAG 2.2 AA Accessibility:** Skip-to-main-content link, native `<button>` controls with `aria-pressed` and `aria-controls`, arrow-key `tablist` navigation, descriptive masked `aria-label` text (e.g., *"Aadhaar number, hidden, ending in 9012"*), `aria-live="polite"` announcements, `prefers-reduced-motion`, `forced-colors` support, and 32×32px minimum touch targets.
 - **PWA & Offline Support (`public/sw.js`):**
-  - Installable via `public/manifest.webmanifest` and 192px/512px PNG icons.
+  - Installable via `public/manifest.webmanifest` and 192px/512px PNG icons (relative paths compatible with subpath hosting such as GitHub Pages).
   - Pre-caches the app shell and Vite asset bundles on install (including the bundled sandbox credentials).
-  - Live online/offline indicator in the header and an offline warning banner on the dashboard.
-- **Internationalization (`i18next`):** English (`en`) and Hindi (`hi`) translations with persisted language selection (`localStorage`) and locale-aware date formatting.
-- **Responsive Layout:** Adapts across mobile (single column, full-width actions), tablet (2 equal columns), and desktop (auto-fill grid) with uniform card heights.
+  - Live online/offline indicator in the header and an isolated offline warning banner on the dashboard.
+- **Internationalization (`i18next`):** English (`en`) and Hindi (`hi`) translations with persisted language selection (`localStorage`), synced `document.title` / `lang`, and cached locale-aware date formatting.
+- **Responsive Layout:** Adapts across mobile (single column, full-width actions), tablet (2 equal columns), and desktop (auto-fill grid) with uniform card heights and 8 distinct UX4G color accents.
 
 ## Getting Started
 
@@ -32,9 +32,9 @@ npm run dev
 | `npm test` | Run Vitest unit and component tests in watch mode |
 | `npm test -- --run` | Run all Vitest suites once |
 
-### Sandbox Query Switches
+### Simulating Dashboard States
 
-Append query parameters to simulate API states in the dashboard:
+Use the **Normal / Error / Empty** tabs in the dashboard (which sync automatically with the URL) or append query parameters directly:
 
 - `?mock=error` — Forces the error state with a Retry button.
 - `?mock=empty` — Forces the empty state.
@@ -44,35 +44,39 @@ Append query parameters to simulate API states in the dashboard:
 The Service Worker registers only in production builds (`import.meta.env.PROD`). To verify offline behavior:
 
 1. Run `npm run build && npm run preview`.
-2. Open the preview URL, sign in, and let credentials load once.
-3. In Chrome DevTools, open **Network → Offline** and reload the page — cached credentials and the offline status banner will render.
+2. Open the preview URL, sign in, and let the page load once.
+3. In Chrome DevTools, open **Network → Offline** and reload the page — the cached app shell, bundled credentials, and offline status banner will render.
 
 ## Project Structure
 
 ```text
+.github/workflows/
+  deploy.yml               # GitHub Pages CI/CD build & deploy workflow
 public/
   icons/                   # 192px & 512px PWA icons
-  manifest.webmanifest     # Web App Manifest
-  sw.js                    # Service Worker (shell + network-first credentials cache)
+  manifest.webmanifest     # Web App Manifest (relative paths)
+  sw.js                    # Service Worker (scope-aware app shell & static asset caching)
 src/
-  config.js                # Shared storage keys
-  api/credentials.js       # Local JSON loader with ?mock=error / ?mock=empty switches
+  config.js                # Shared storage keys & SHA-256 auth hash
+  index.css                # Shared global & accessibility styles
+  api/credentials.js       # Local JSON loader with abortable delay & mock mode switches
   components/
     common/
       ui.jsx               # Consolidated stateless UX4G primitives (Alert, Button, Card, EmptyState, Icon, Input, Spinner)
       LanguageSwitcher.jsx # EN / HI language switcher
-      SecureDataMask.jsx   # Timed reveal/mask component with ARIA live announcements
+      SecureDataMask.jsx   # Timed reveal/mask component with ARIA live announcements (+ SecureDataMask.css)
     __tests__/             # Component tests (SecureDataMask)
-    AppHeader.jsx          # Navbar with online/offline status, language switcher, logout
-    CredentialCard.jsx     # Semantic <article> card for each credential
-    DashboardView.jsx      # Loading, Error, Empty, and Data views
-    LoginView.jsx          # Sandbox sign-in form
+    AppHeader.jsx          # Navbar with online/offline status, language switcher, logout (+ AppHeader.css)
+    CredentialCard.jsx     # Semantic <article> card with 8 color accents (+ CredentialCard.css)
+    DashboardView.jsx      # URL-synced StateTabs, Loading/Error/Empty/Data views (+ DashboardView.css)
+    LoginView.jsx          # Sandbox sign-in form (+ LoginView.css)
   hooks/useOnlineStatus.js # Connectivity hook via useSyncExternalStore
   i18n/                    # i18next config and en/hi locale files
-  state/                   # Auth & Credentials React Contexts, Providers, and credentials.json data
-  utils/helpers.js         # maskValue, getLastChars, formatDate, and safe storage wrappers
+  state/                   # Auth & Credentials Contexts, Providers, and credentials.json (8 items)
+  utils/helpers.js         # maskValue, getLastChars, cached formatDate, safe storage, sha256Hex
 ```
 
 ## Security Notes
 
 - All credential data in `src/state/credentials.json` is synthetic sandbox data.
+- Login verifies credentials against a SHA-256 hash (`VITE_AUTH_HASH` override supported) so no plaintext credentials are stored in source or production bundles.

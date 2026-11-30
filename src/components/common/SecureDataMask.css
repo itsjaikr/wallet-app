@@ -1,0 +1,77 @@
+.secure-mask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.secure-mask-info {
+  min-width: 0;
+}
+
+.secure-value {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  min-height: 2.7em;
+  overflow-wrap: anywhere;
+}
+
+.secure-mask-btn {
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: center;
+}
+
+.secure-mask-loader {
+  grid-column: 1 / -1;
+  height: 0.25rem;
+  border-radius: 999px;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+.secure-mask-loader-active {
+  background-color: var(--ux4g-color-neutral-200, #e5e5e5);
+}
+
+.secure-mask-loader-bar {
+  height: 100%;
+  width: 100%;
+  background-color: var(--ux4g-color-primary-500, #6a4eff);
+  transform-origin: left center;
+  animation: secure-mask-countdown linear forwards;
+}
+
+@keyframes secure-mask-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (width < 40rem) {
+  .secure-mask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secure-mask-loader-bar {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .secure-mask-loader-active {
+    border: 1px solid CanvasText;
+  }
+
+  .secure-mask-loader-bar {
+    background-color: Highlight;
+  }
+}

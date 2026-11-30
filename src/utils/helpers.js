@@ -20,11 +20,18 @@ export function getLastChars(value, count = 4) {
   return alnum.length > count ? alnum.slice(-count) : ''
 }
 
+const dateFormatters = new Map()
+
 /** Formats an ISO date for display in `locale` (e.g. "12 Apr 2024"); returns input if unparseable. */
 export function formatDate(isoDate, locale) {
   const date = new Date(isoDate)
   if (Number.isNaN(date.getTime())) return isoDate
-  return date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })
+  let formatter = dateFormatters.get(locale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' })
+    dateFormatters.set(locale, formatter)
+  }
+  return formatter.format(date)
 }
 
 function tryRun(fn, fallback) {
