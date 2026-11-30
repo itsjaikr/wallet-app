@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/helpers.js'
+import CardHologram from './CardHologram.jsx'
 import SecureDataMask from './common/SecureDataMask.jsx'
 import { Card, Icon } from './common/ui.jsx'
 import './CredentialCard.css'
@@ -46,7 +47,8 @@ export default function CredentialCard({ credential }) {
         </div>
       }
     >
-      <div className="ux4g-d-flex ux4g-flex-column ux4g-gap-m ux4g-h-100">
+      <CardHologram type={credential.type} />
+      <div className="credential-card-content ux4g-d-flex ux4g-flex-column ux4g-gap-m ux4g-h-100">
         <div className="ux4g-body-s-default ux4g-text-neutral-secondary">
           <MetaRow label={t('card.issuer')}>{credential.issuer}</MetaRow>
           <MetaRow label={t('card.holder')}>{credential.holderName}</MetaRow>
